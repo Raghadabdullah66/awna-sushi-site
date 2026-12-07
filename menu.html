@@ -260,6 +260,7 @@
     .dish-meta { display: flex; align-items: center; gap: 7px; color: #6d5467; font-size: 9px; }
     .dish-meta span + span::before { margin-left: 7px; color: #927d8e; content: "•"; }
     .dish-card[hidden] { display: none; }
+    .dish-unavailable { background: #4a2640; color: white; }
     .empty-state { display: none; padding: 35px; color: var(--muted); text-align: center; }
 
     footer {
@@ -708,10 +709,76 @@
     </div>
   </footer>
 
+  <script src="menu-store.js"></script>
   <script>
+    try {
+      const savedMenu = AwnaMenu.read();
+      if (savedMenu !== null) {
+        const grid = document.querySelector(".menu-grid");
+        grid.replaceChildren();
+        savedMenu.forEach((item) => {
+          const card = document.createElement("article");
+          card.className = "dish-card mcard";
+          card.dataset.category = item.category;
+          const visual = document.createElement("div");
+          visual.className = "dish-visual pink";
+          if (item.image) {
+            const image = document.createElement("img");
+            image.src = item.image;
+            image.alt = item.name;
+            image.loading = "lazy";
+            visual.append(image);
+          }
+          if (!item.available) {
+            const badge = document.createElement("span");
+            badge.className = "badge dish-unavailable";
+            badge.textContent = "غير متوفر";
+            visual.append(badge);
+          }
+          const info = document.createElement("div");
+          info.className = "dish-info";
+          const titleLine = document.createElement("div");
+          titleLine.className = "dish-title-line";
+          const title = document.createElement("h3");
+          title.className = "dish-title";
+          title.textContent = item.name;
+          titleLine.append(title);
+          const prices = item.price.split("\n").map(line => line.trim()).filter(Boolean);
+          if (prices.length === 1) {
+            const price = document.createElement("span");
+            price.className = "dish-price";
+            price.textContent = prices[0];
+            titleLine.append(price);
+          }
+          info.append(titleLine);
+          if (item.description) {
+            const description = document.createElement("p");
+            description.className = "dish-description";
+            description.textContent = item.description;
+            info.append(description);
+          }
+          const details = (prices.length > 1 ? prices : []).concat(item.notes.split("\n").map(line => line.trim()).filter(Boolean));
+          if (details.length) {
+            const meta = document.createElement("div");
+            meta.className = "dish-meta";
+            details.forEach(line => {
+              const span = document.createElement("span");
+              span.textContent = line;
+              meta.append(span);
+            });
+            info.append(meta);
+          }
+          card.append(visual, info);
+          grid.append(card);
+        });
+      }
+    } catch (e) {
+      // Keep the original menu if browser storage is unavailable or invalid.
+    }
     const filterButtons = document.querySelectorAll(".category");
     const dishes = document.querySelectorAll(".dish-card");
     const emptyState = document.querySelector(".empty-state");
+    if (dishes.length === 0) emptyState.style.display = "block";
 
     filterButtons.forEach((button) => {
       button.addEventListener("click", () => {
@@ -730,6 +797,7 @@
       });
     });
     const EN = {
+      "غير متوفر": "Unavailable",
       "مكونات طازجة": "Fresh ingredients",
       "أرز سوشي أصلي": "Authentic sushi rice",
       "صوصات مميزة": "Signature sauces",
@@ -860,13 +928,13 @@
       document.title = lang === "en" ? "Awna Sushi | Menu" : "أونه سوشي | المنيو";
       document.querySelectorAll(".dish-card").forEach((c) => {
         const h = c.querySelector(".dish-title");
-        if (h) c.querySelector("img").alt = h.textContent;
+        if (h && c.querySelector("img")) c.querySelector("img").alt = h.textContent;
       });
       document.querySelectorAll("body *").forEach((el) => {
         if (el.tagName === "SCRIPT") return;
         if (el.dataset.ar === undefined) {
           const key = norm(el.innerHTML);
-          if (!(key in EN)) return;
+          if (!Object.hasOwn(EN, key)) return;
           el.dataset.ar = el.innerHTML;
           el.dataset.key = key;
         }

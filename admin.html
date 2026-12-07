@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f2cdde">
+  <title>إدارة المنيو | أونه سوشي</title>
+  <link rel="stylesheet" href="admin.css">
+  <script src="menu-store.js" defer></script>
+  <script src="admin.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="wrap header-inner">
+      <div><p class="eyebrow">AWNA SUSHI</p><h1>إدارة المنيو</h1></div>
+      <a class="button secondary" href="menu.html">عرض المنيو ←</a>
+    </div>
+  </header>
+  <main class="wrap">
+    <p class="notice"><strong>تنبيه مهم:</strong> التعديلات محفوظة في هذا المتصفح وعلى هذا الجهاز فقط؛ لا تظهر للزوار الآخرين ولا تتزامن بين الأجهزة. هذه الصفحة غير محمية بكلمة مرور، ومسح بيانات المتصفح قد يحذف التعديلات. احتفظ بنسخة احتياطية.</p>
+    <p id="status" role="status" aria-live="polite"></p>
+    <div class="layout">
+      <section class="panel" aria-labelledby="form-title">
+        <h2 id="form-title">إضافة صنف</h2>
+        <form id="dish-form">
+          <label for="name">اسم الصنف بالعربية</label>
+          <input id="name" name="name" required maxlength="200" autocomplete="off">
+          <label for="category">الفئة</label>
+          <select id="category" name="category" required>
+            <option value="sushi">سوشي</option><option value="ramen">رامن</option><option value="salad">سلطات</option><option value="sides">أطباق جانبية</option><option value="drink">مشروبات</option>
+          </select>
+          <label for="price">السعر أو خيارات الأسعار</label>
+          <textarea id="price" name="price" rows="2" maxlength="2000" aria-describedby="price-help"></textarea>
+          <small id="price-help">اكتب السعر مع العملة، ولكل خيار سطر مستقل (مثال: دجاج 36 AED).</small>
+          <label for="description">الوصف</label>
+          <textarea id="description" name="description" rows="3" maxlength="2000"></textarea>
+          <label for="image">مسار الصورة</label>
+          <input id="image" name="image" maxlength="500" dir="ltr" aria-describedby="image-help">
+          <small id="image-help">مسار ملف داخل الموقع، مثل m-classic.png. إضافة ملف جديد تتطلب رفعه للموقع أولاً.</small>
+          <label for="notes">تفاصيل إضافية</label>
+          <textarea id="notes" name="notes" rows="2" maxlength="2000" aria-describedby="notes-help"></textarea>
+          <small id="notes-help">كل تفصيل في سطر، مثل عدد القطع.</small>
+          <label class="check"><input type="checkbox" id="available" name="available" checked> متوفر للطلب</label>
+          <div class="actions">
+            <button type="submit" id="save">إضافة الصنف</button>
+            <button type="button" class="secondary" id="cancel" hidden>إلغاء التعديل</button>
+          </div>
+        </form>
+      </section>
+      <section class="panel" aria-labelledby="list-title">
+        <div class="list-heading"><div><h2 id="list-title">أصناف المنيو</h2><p id="count"></p></div></div>
+        <div class="filters">
+          <div><label for="search">بحث عن صنف</label><input id="search" type="search" placeholder="الاسم أو الوصف"></div>
+          <div><label for="filter">تصفية حسب الفئة</label><select id="filter"><option value="all">كل الأصناف</option><option value="sushi">سوشي</option><option value="ramen">رامن</option><option value="salad">سلطات</option><option value="sides">أطباق جانبية</option><option value="drink">مشروبات</option></select></div>
+        </div>
+        <div id="items" class="items"></div>
+        <p id="empty" hidden>لا توجد أصناف مطابقة.</p>
+        <div class="backup">
+          <h3>النسخ الاحتياطي والاستعادة</h3>
+          <div class="actions">
+            <button type="button" class="secondary" id="export">تصدير JSON</button>
+            <label class="button secondary" for="import">استيراد JSON</label>
+            <input id="import" type="file" accept=".json,application/json">
+            <button type="button" class="danger" id="restore">استعادة المنيو الأصلي</button>
+          </div>
+          <small>الاستيراد والاستعادة يستبدلان التعديلات الحالية في هذا المتصفح.</small>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
