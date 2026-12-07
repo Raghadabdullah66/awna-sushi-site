@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yummy Nom | Korean Street Food</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Cairo:wght@600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--pink:#f58fb0;--pink-d:#e0608f;--pink-l:#ffd9e5;--pink-xl:#fff0f4;--cream:#fff8ef;--ink:#5a3040;--muted:#8a6272;--shadow:0 10px 26px rgba(224,96,143,.22)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{margin:0;font-family:Quicksand,Arial,sans-serif;color:var(--ink);background:var(--cream);overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:1240px;margin:0 auto;padding:0 28px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;background:var(--pink);color:#fff;font-weight:700;padding:13px 28px;box-shadow:0 6px 0 var(--pink-d);transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(2px);box-shadow:0 4px 0 var(--pink-d)}
+header{position:sticky;top:0;z-index:50;background:rgba(255,248,239,.94);backdrop-filter:blur(10px);border-bottom:2px dashed var(--pink-l)}
+.nav{height:78px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.logo{display:flex;align-items:center;gap:10px;font:800 28px "Baloo 2";color:var(--pink-d)}
+.logo svg{width:46px;height:46px}
+.nav ul{display:flex;gap:30px;list-style:none;margin:0;padding:0;font-weight:700}
+.nav ul a{padding:6px 2px;border-bottom:3px solid transparent}
+.nav ul a:hover,.nav ul a.on{color:var(--pink-d);border-color:var(--pink)}
+.nav-r{display:flex;align-items:center;gap:16px}
+.search{width:42px;height:42px;border-radius:50%;border:2px solid var(--pink-l);background:#fff;display:grid;place-items:center;font-size:18px}
+.hero{position:relative;background:linear-gradient(180deg,#ffe3ec 0%,#fff0f4 70%,var(--cream) 100%);overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1fr 1fr;align-items:center;min-height:560px;position:relative;z-index:2}
+.hero h1{font:800 clamp(56px,8vw,104px)/.95 "Baloo 2";margin:0;color:var(--pink-d);text-shadow:4px 4px 0 #fff}
+.hero h2{font:700 26px "Baloo 2";margin:10px 0 6px;letter-spacing:3px;text-transform:uppercase;color:var(--ink)}
+.hero p{font-size:20px;color:var(--muted);margin:0 0 28px}
+.hero-art{position:relative;height:520px}
+.tower{position:absolute;right:30%;bottom:60px;width:70px;opacity:.9}
+.hanok{position:absolute;left:-10px;bottom:30px;width:230px}
+.cat{position:absolute;right:6%;bottom:10px;width:300px}
+.noodle-bowl{position:absolute;right:2%;bottom:0;width:230px;filter:drop-shadow(0 10px 12px rgba(0,0,0,.2))}
+.branch{position:absolute;pointer-events:none}
+.b1{top:-10px;right:-20px;width:380px}
+.b2{top:0;left:-30px;width:300px;transform:scaleX(-1)}
+.lantern{position:absolute;top:0;font-size:46px;animation:sway 4s ease-in-out infinite;transform-origin:top center}
+@keyframes sway{50%{transform:rotate(7deg)}}
+.deco{position:absolute;pointer-events:none;user-select:none}
+.float{animation:fl 3.5s ease-in-out infinite}
+@keyframes fl{50%{transform:translateY(-10px)}}
+.menu{position:relative;padding:90px 0 100px;background:var(--cream)}
+.sec-title{text-align:center;margin-bottom:46px}
+.sec-title h2{font:800 clamp(38px,5vw,56px) "Baloo 2";margin:0;color:var(--pink-d)}
+.sec-title p{margin:6px 0 0;color:var(--muted);font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:20px;position:relative;z-index:2}
+.card{position:relative;background:var(--pink-xl);border:3px solid var(--pink-l);border-radius:28px;padding:16px 16px 20px;box-shadow:var(--shadow);text-align:center;display:flex;flex-direction:column;transition:transform .2s}
+.card:hover{transform:translateY(-6px)}
+.num{position:absolute;top:-14px;left:-8px;background:var(--pink);color:#fff;font:800 16px "Baloo 2";width:42px;height:42px;border-radius:50%;display:grid;place-items:center;border:3px solid #fff;z-index:3;box-shadow:0 4px 8px rgba(224,96,143,.3)}
+.heart{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;background:#fff;border:0;color:var(--pink-d);font-size:18px;z-index:3;box-shadow:0 3px 8px rgba(0,0,0,.1)}
+.heart.on{background:var(--pink);color:#fff}
+.photo{height:190px;border-radius:20px;background:radial-gradient(circle at 50% 40%,#fff 0,#ffe6ee 100%);overflow:hidden;display:grid;place-items:center;margin-bottom:14px}
+.photo img{width:100%;height:100%;object-fit:contain;padding:6px}
+.ph-carb img{filter:sepia(.55) saturate(1.1) hue-rotate(-8deg) brightness(1.35) contrast(.9)}
+.ph-cheese img{filter:saturate(1.6) hue-rotate(18deg) brightness(1.15)}
+.ph-sc img{object-fit:cover;object-position:8% 92%;transform:scale(2);padding:0}
+.ph-cc img{object-fit:cover;object-position:78% 50%;transform:scale(1.9);padding:0}
+.card h3{font:800 20px/1.15 "Baloo 2";margin:0}
+.ar{font:700 17px Cairo,sans-serif;color:var(--muted);margin:2px 0 8px}
+.price{font:800 24px "Baloo 2";color:var(--pink-d);margin-bottom:12px;margin-top:auto}
+.price small{font-size:14px}
+.card .btn{width:100%;padding:11px 10px;font-size:15px}
+.about{background:var(--pink-xl);padding:90px 0;position:relative;overflow:hidden}
+.about .wrap{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+.scene{position:relative;border-radius:32px;overflow:hidden;border:6px solid #fff;box-shadow:var(--shadow);aspect-ratio:4/3;background:linear-gradient(180deg,#ffc9dc 0%,#ffe8ef 55%,#f7d6bd 55%,#e8b99a 100%)}
+.scene svg{width:100%;height:100%;display:block}
+.about h2{font:800 clamp(36px,5vw,52px) "Baloo 2";margin:0 0 12px;color:var(--pink-d)}
+.about p{font-size:18px;line-height:1.8;color:var(--muted)}
+.feats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:28px}
+.feat{background:#fff;border-radius:22px;padding:20px 10px;text-align:center;box-shadow:var(--shadow);font-weight:700}
+.feat span{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 10px;border-radius:50%;background:var(--pink-l);font-size:28px}
+footer{background:var(--pink);color:#fff;padding:54px 0 26px;position:relative}
+.foot{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+footer .logo{color:#fff}
+.social{display:flex;gap:12px;margin-top:18px}
+.social a{width:44px;height:44px;border-radius:50%;background:#fff;color:var(--pink-d);display:grid;place-items:center}
+.social svg{width:22px;height:22px;fill:currentColor}
+.sub h3{font:800 24px "Baloo 2";margin:0 0 12px}
+.sub form{display:flex;background:#fff;border-radius:999px;padding:6px}
+.sub input{flex:1;min-width:0;border:0;outline:0;background:none;padding:0 18px;font:inherit;color:var(--ink)}
+.sub button{border:0;border-radius:999px;background:var(--pink-d);color:#fff;font-weight:700;padding:12px 26px}
+.copy{text-align:center;margin-top:34px;font-size:14px;opacity:.9}
+#loc,#contact{scroll-margin-top:90px}
+@media(max-width:1100px){.grid{grid-template-columns:repeat(3,1fr)}.nav ul{display:none}}
+@media(max-width:800px){.hero .wrap,.about .wrap,.foot{grid-template-columns:1fr}.hero-art{height:400px}.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.grid{grid-template-columns:1fr}.feats{grid-template-columns:1fr}}
+/* reference-style refinements */
+body{background:linear-gradient(180deg,#ffdce8 0%,#ffeaf1 40%,#ffe3ec 100%)}
+header{background:transparent;border:0;backdrop-filter:none;padding-top:12px}
+.nav{background:rgba(255,255,255,.88);border-radius:999px;padding:0 22px;box-shadow:var(--shadow);height:68px}
+.nav ul a{padding:8px 20px;border:0;border-radius:999px}
+.nav ul a.on{background:var(--pink-d);color:#fff}
+.nav ul a:hover{background:var(--pink-l);color:var(--pink-d)}
+.nav .btn{padding:10px 22px;box-shadow:none;background:var(--pink-d)}
+.hero{background:none;overflow:visible}
+.hero .wrap{min-height:560px}
+.hero h1{color:#4a1a25;text-shadow:none;letter-spacing:-1px;margin:0}
+.hero h2{font:700 24px "Baloo 2";letter-spacing:0;text-transform:none;margin:0 0 -6px 18px;color:#4a1a25}
+.hero p{font:700 28px "Baloo 2";color:#4a1a25;margin:10px 0 26px}
+.hero-art{height:540px}
+.cat{width:340px;right:3%;bottom:90px}
+.noodle-bowl{width:300px;right:14%;bottom:20px}
+.lantern2{position:absolute;right:2%;top:-10px;width:70px;height:110px;border-radius:30px;background:linear-gradient(#ff9bb8,#f06a97);border:4px solid #fff;display:grid;place-items:center;box-shadow:var(--shadow);animation:sway 4s ease-in-out infinite;transform-origin:top center;z-index:3}
+.lantern2 span{writing-mode:vertical-rl;font:800 22px Cairo,sans-serif;color:#7a1a3a}
+.lantern2::before{content:"";position:absolute;top:-34px;left:50%;width:3px;height:34px;background:#7a4a3a}
+.hanok2{position:absolute;right:-30px;bottom:150px;width:250px;z-index:1}
+.mount{position:absolute;left:12%;bottom:40px;width:64%;z-index:0}
+.tower{right:38%;bottom:150px;width:46px;z-index:1}
+.menu{background:none;padding:40px 0 70px}
+.menu>.wrap{background:rgba(255,255,255,.45);border:2px solid rgba(255,255,255,.8);border-radius:44px;padding:30px 26px 34px;box-shadow:var(--shadow);max-width:1180px}
+.sec-title{margin:-70px 0 26px}
+.sec-title h2{color:#4a1a25}
+.sec-title h2::before{content:"👑";display:block;font-size:30px}
+.card{background:linear-gradient(180deg,#ffe3ec,#ffd2e0);border:2px solid #fff;border-radius:26px}
+.card .ar{order:1;color:#4a1a25;font-size:19px}
+.card h3{order:2;font:600 15px Quicksand;margin-bottom:10px;color:#4a1a25}
+.price{order:3;margin:0 auto 12px;background:var(--pink-d);color:#fff;border-radius:999px;padding:4px 22px;font-size:20px}
+.price::before{content:"🐾 "}
+.card .btn{order:4;background:#fff;color:var(--pink-d);box-shadow:0 3px 8px rgba(224,96,143,.25);border:1px solid var(--pink-l)}
+.about{background:none;padding:50px 0 100px}
+.about .wrap{grid-template-columns:1fr 1.1fr 1.1fr;gap:34px}
+.about>.wrap>div:nth-child(2){display:block}
+.feats{margin:0;gap:0}
+.feat{background:none;box-shadow:none;border-radius:0;border-left:1px solid var(--pink-l)}
+.feat:first-child{border:0}
+.about h2{font-size:34px;color:#4a1a25}
+.about p{font-size:16px;margin:0 0 16px}
+.learn{display:inline-block;border:2px solid var(--pink-d);color:var(--pink-d);border-radius:999px;padding:8px 24px;font-weight:700}
+footer{background:linear-gradient(180deg,#f06a97,#e0608f);border-radius:60% 60% 0 0/40px 40px 0 0;padding-top:70px}
+.hanok2{right:-60px;bottom:60px;width:230px;z-index:0}
+.cat{right:24%;bottom:110px;z-index:2}
+.noodle-bowl{right:20%;bottom:20px;z-index:3;width:290px}
+.tower{left:6%;right:auto;top:20px;bottom:auto;width:50px;z-index:0}
+.mount{left:0;width:90%;bottom:20px}
+@media(max-width:1000px){.about .wrap{grid-template-columns:1fr}.cat{right:0}.hanok2,.tower,.mount{display:none}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+<defs>
+<symbol id="flower" viewBox="0 0 40 40"><g fill="#ffb7cf" stroke="#f58fb0" stroke-width="1"><circle cx="20" cy="9" r="8"/><circle cx="31" cy="17" r="8"/><circle cx="27" cy="30" r="8"/><circle cx="13" cy="30" r="8"/><circle cx="9" cy="17" r="8"/></g><circle cx="20" cy="20" r="5" fill="#ffe27a"/></symbol>
+<symbol id="catface" viewBox="0 0 100 100">
+<path d="M14 40 L18 8 L42 24 Z M86 40 L82 8 L58 24 Z" fill="#fff" stroke="#5a3040" stroke-width="4" stroke-linejoin="round"/>
+<path d="M22 22 L26 18 L34 25Z M78 22 L74 18 L66 25Z" fill="#f9a8c3"/>
+<ellipse cx="50" cy="56" rx="42" ry="36" fill="#fff" stroke="#5a3040" stroke-width="4"/>
+<circle cx="34" cy="54" r="5" fill="#5a3040"/><circle cx="66" cy="54" r="5" fill="#5a3040"/>
+<circle cx="32" cy="52" r="1.8" fill="#fff"/><circle cx="64" cy="52" r="1.8" fill="#fff"/>
+<ellipse cx="22" cy="66" rx="7" ry="4.5" fill="#ffb0c8"/><ellipse cx="78" cy="66" rx="7" ry="4.5" fill="#ffb0c8"/>
+<path d="M45 62 Q50 68 55 62" fill="none" stroke="#5a3040" stroke-width="3" stroke-linecap="round"/>
+<path d="M47 59 h6 l-3 3z" fill="#f58fb0"/>
+</symbol>
+<symbol id="branch" viewBox="0 0 400 200">
+<path d="M400 10 C300 30 220 60 130 110 S30 170 0 180" fill="none" stroke="#7a4a3a" stroke-width="9" stroke-linecap="round"/>
+<path d="M300 38 C280 70 270 90 250 110 M200 70 C195 100 180 120 165 140 M120 118 C105 90 90 80 70 78" fill="none" stroke="#7a4a3a" stroke-width="5" stroke-linecap="round"/>
+<g><use href="#flower" x="350" y="0" width="36" height="36"/><use href="#flower" x="285" y="52" width="40" height="40"/><use href="#flower" x="240" y="90" width="34" height="34"/><use href="#flower" x="180" y="40" width="38" height="38"/><use href="#flower" x="150" y="120" width="42" height="42"/><use href="#flower" x="95" y="80" width="36" height="36"/><use href="#flower" x="50" y="130" width="40" height="40"/><use href="#flower" x="215" y="115" width="30" height="30"/><use href="#flower" x="10" y="150" width="34" height="34"/></g>
+</symbol>
+<symbol id="flag" viewBox="0 0 60 40"><rect width="60" height="40" rx="4" fill="#fff" stroke="#e0608f" stroke-width="2"/><path d="M20 20a10 10 0 0 1 20 0z" fill="#d6396b"/><path d="M20 20a10 10 0 0 0 20 0z" fill="#3a5ca8"/><g stroke="#333" stroke-width="2.5"><path d="M6 6l7 4M7 3l7 4M5 9l7 4"/><path d="M54 34l-7-4M53 37l-7-4M55 31l-7-4"/></g></symbol>
+</defs>
+</svg>
+
+<header>
+<div class="wrap nav">
+  <a class="logo" href="#home"><svg><use href="#catface"/></svg>Yummy Nom</a>
+  <ul>
+    <li><a class="on" href="#home">Home</a></li>
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#about">About Us</a></li>
+    <li><a href="#loc">Location</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="nav-r">
+    <button class="search" aria-label="Search">🔍</button>
+    <a class="btn" href="#menu">🛍 Order Now</a>
+  </div>
+</div>
+</header>
+
+<section class="hero" id="home">
+  <svg class="branch b1"><use href="#branch"/></svg>
+  <svg class="branch b2"><use href="#branch"/></svg>
+  <svg class="deco float" style="left:36%;top:40%;width:100px" viewBox="0 0 60 40"><use href="#flag"/></svg>
+  <div class="deco float" style="left:30%;top:72%;font-size:44px">🍙</div>
+  <div class="deco float" style="left:42%;top:30%;font-size:30px">💗</div>
+  <div class="deco float" style="right:4%;top:30%;font-size:28px">✨</div>
+  <div class="wrap">
+    <div>
+      <h2>Korean Street Food</h2>
+      <h1>Yummy<br>Nom</h1>
+      <p>Taste the Korea vibes ♥</p>
+      <a class="btn" href="#menu">Explore Our Menu →</a>
+    </div>
+    <div class="hero-art">
+      <svg class="tower" viewBox="0 0 70 300"><g fill="#c9a2b4"><rect x="32" y="0" width="6" height="70"/><ellipse cx="35" cy="90" rx="22" ry="12"/><ellipse cx="35" cy="112" rx="14" ry="7" fill="#b98ca0"/><path d="M28 120h14l8 180H20z"/></g></svg>
+      <svg class="mount" viewBox="0 0 400 160"><path d="M0 160 Q110 30 200 60 Q300 10 400 160Z" fill="#cdb4e6" opacity=".75"/><ellipse cx="90" cy="150" rx="110" ry="26" fill="#fff" opacity=".8"/><ellipse cx="320" cy="150" rx="110" ry="26" fill="#fff" opacity=".8"/></svg>
+      <svg class="cat" viewBox="0 0 320 400">
+        <path d="M70 230 Q160 190 250 230 L262 330 H58Z" fill="#f9a8c3" stroke="#5a3040" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M70 70 L60 150 L110 110Z M250 70 L260 150 L210 110Z" fill="#e9b48a" stroke="#5a3040" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M76 100 L84 128 L100 112Z M244 100 L236 128 L220 112Z" fill="#f9a8c3"/>
+        <ellipse cx="160" cy="165" rx="105" ry="82" fill="#fff6ec" stroke="#5a3040" stroke-width="5"/>
+        <path d="M120 90 Q160 70 200 90 Q190 110 160 108 Q130 110 120 90Z" fill="#e9b48a"/>
+        <path d="M144 84v22M160 80v26M176 84v22" stroke="#c98a5e" stroke-width="4" stroke-linecap="round"/>
+        <path d="M100 160 Q118 146 136 160" fill="none" stroke="#5a3040" stroke-width="6" stroke-linecap="round"/>
+        <path d="M184 160 Q202 146 220 160" fill="none" stroke="#5a3040" stroke-width="6" stroke-linecap="round"/>
+        <ellipse cx="96" cy="184" rx="15" ry="9" fill="#ffa3c0"/><ellipse cx="224" cy="184" rx="15" ry="9" fill="#ffa3c0"/>
+        <path d="M142 180 Q160 214 178 180Z" fill="#d6396b" stroke="#5a3040" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M153 177h14l-7 8z" fill="#f58fb0" stroke="#5a3040" stroke-width="3"/>
+        <path d="M70 175h-34M72 190l-32 10M250 175h34M248 190l32 10" stroke="#e08fa8" stroke-width="3" stroke-linecap="round"/>
+        <path d="M95 82 Q80 20 130 28 Q160 -8 200 28 Q250 22 226 82Z" fill="#fff" stroke="#5a3040" stroke-width="5" stroke-linejoin="round"/>
+        <rect x="94" y="74" width="132" height="20" rx="8" fill="#fff" stroke="#5a3040" stroke-width="5"/>
+        <path d="M250 300 L300 120" stroke="#c98a4a" stroke-width="7" stroke-linecap="round"/><path d="M262 304 L316 130" stroke="#c98a4a" stroke-width="7" stroke-linecap="round"/>
+      </svg>
+      <img class="noodle-bowl" src="m-ramen.png" alt="">
+      <div class="lantern2"><span>한국</span></div>
+      <svg class="hanok2" viewBox="0 0 240 200"><path d="M10 60 Q120 -6 230 60 L218 76 Q120 24 22 76Z" fill="#5b3b5e"/><rect x="38" y="76" width="164" height="40" fill="#ffd9e5" stroke="#c97" stroke-width="2"/><path d="M0 120 Q120 56 240 120 L226 138 Q120 84 14 138Z" fill="#6c4670"/><rect x="26" y="138" width="188" height="56" fill="#ffe9ef" stroke="#c97" stroke-width="2"/><g fill="#e0608f"><rect x="46" y="146" width="22" height="42" rx="3"/><rect x="86" y="146" width="22" height="42" rx="3"/><rect x="132" y="146" width="22" height="42" rx="3"/><rect x="172" y="146" width="22" height="42" rx="3"/></g></svg>
+    </div>
+  </div>
+</section>
+
+<section class="menu" id="menu">
+  <svg class="branch" style="top:-6px;left:-40px;width:300px;transform:scaleX(-1);opacity:.95"><use href="#branch"/></svg>
+  <svg class="branch" style="top:-6px;right:-40px;width:300px;opacity:.95"><use href="#branch"/></svg>
+  <div class="deco" style="left:2%;top:30%;font-size:42px">🏮</div>
+  <div class="deco" style="right:2%;top:30%;font-size:42px">🏮</div>
+  <svg class="deco" style="left:1.5%;bottom:8%;width:54px"><use href="#flag"/></svg>
+  <svg class="deco" style="right:1.5%;bottom:8%;width:54px"><use href="#flag"/></svg>
+  <svg class="deco float" style="left:7%;bottom:3%;width:56px" viewBox="0 0 100 100"><use href="#catface"/></svg>
+  <svg class="deco float" style="right:7%;bottom:3%;width:56px" viewBox="0 0 100 100"><use href="#catface"/></svg>
+  <div class="deco" style="left:18%;top:60px;font-size:26px">✨</div>
+  <div class="deco" style="right:18%;top:60px;font-size:26px">💗</div>
+
+  <div class="wrap">
+    <div class="sec-title">
+      <h2>Our Menu ♥</h2>
+      <p>Fresh, hot &amp; made with love</p>
+    </div>
+    <div class="grid">
+      <article class="card">
+        <span class="num">01</span><button class="heart" aria-label="Favorite">♥</button>
+        <div class="photo"><img src="m-ramen.png" alt="Sweet &amp; Spicy Ramyun"></div>
+        <h3>Sweet &amp; Spicy Ramyun</h3><div class="ar">رامن حلو وحار</div>
+        <div class="price">30 <small>AED</small></div>
+        <button class="btn">Add to Cart 🛒</button>
+      </article>
+      <article class="card">
+        <span class="num">02</span><button class="heart" aria-label="Favorite">♥</button>
+        <div class="photo ph-carb"><img src="m-ramen.png" alt="Carbonara Ramyun"></div>
+        <h3>Carbonara Ramyun</h3><div class="ar">رامن كاربونارا</div>
+        <div class="price">30 <small>AED</small></div>
+        <button class="btn">Add to Cart 🛒</button>
+      </article>
+      <article class="card">
+        <span class="num">03</span><button class="heart" aria-label="Favorite">♥</button>
+        <div class="photo ph-cheese"><img src="m-ramen.png" alt="Cheese Ramyun"></div>
+        <h3>Cheese Ramyun</h3><div class="ar">رامن بالجبن</div>
+        <div class="price">30 <small>AED</small></div>
+        <button class="btn">Add to Cart 🛒</button>
+      </article>
+      <article class="card">
+        <span class="num">04</span><button class="heart" aria-label="Favorite">♥</button>
+        <div class="photo ph-sc"><img src="m-corndog.png" alt="Sausage Corn Dog"></div>
+        <h3>Sausage Corn Dog</h3><div class="ar">كورن دوغ سوسيس</div>
+        <div class="price">12 <small>AED</small></div>
+        <button class="btn">Add to Cart 🛒</button>
+      </article>
+      <article class="card">
+        <span class="num">05</span><button class="heart" aria-label="Favorite">♥</button>
+        <div class="photo ph-cc"><img src="m-corndog.png" alt="Cheese Corn Dog"></div>
+        <h3>Cheese Corn Dog</h3><div class="ar">كورن دوغ جبن</div>
+        <div class="price">12 <small>AED</small></div>
+        <button class="btn">Add to Cart 🛒</button>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="about" id="about">
+  <div class="wrap">
+    <div class="scene">
+      <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
+        <path d="M0 0h400v140H0z" fill="none"/>
+        <g fill="#c9a2b4"><rect x="318" y="30" width="4" height="40"/><ellipse cx="320" cy="82" rx="16" ry="8"/><path d="M312 92h16l6 90h-28z"/></g>
+        <path d="M30 120 Q120 70 210 120 L198 132 Q120 96 42 132Z" fill="#6b4a5a"/><rect x="50" y="132" width="140" height="56" fill="#fff4e4"/><rect x="40" y="188" width="160" height="8" fill="#8f6b78"/>
+        <path d="M0 196 H400 V300 H0Z" fill="#e8b99a"/>
+        <g fill="#ffb7cf"><circle cx="60" cy="60" r="22"/><circle cx="90" cy="48" r="26"/><circle cx="120" cy="64" r="20"/><circle cx="340" cy="120" r="26"/><circle cx="372" cy="100" r="22"/></g>
+        <rect x="86" y="70" width="8" height="60" fill="#7a4a3a"/><rect x="346" y="130" width="8" height="64" fill="#7a4a3a"/>
+        <g font-size="24"><text x="230" y="150">🏮</text><text x="262" y="150">🏮</text></g>
+      </svg>
+      <svg style="position:absolute;right:18px;bottom:14px;width:96px" viewBox="0 0 100 100"><use href="#catface"/></svg>
+    </div>
+    <div>
+      <h2>About Yummy Nom ♥</h2>
+      <p>A cozy spot for Korean food lovers! We bring the authentic taste of Korea with a modern and cute twist.</p>
+      <a class="learn" href="#about">Learn More →</a>
+    </div>
+    <div class="feats">
+        <div class="feat"><span>🛵</span>Fast Delivery</div>
+        <div class="feat"><span>👑</span>Fresh &amp; Tasty</div>
+        <div class="feat"><span>♡</span>Made with Love</div>
+    </div>
+  </div>
+  <span id="loc"></span><span id="contact"></span>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <a class="logo" href="#home"><svg><use href="#catface"/></svg>Yummy Nom</a>
+      <div class="social">
+        <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24"><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3zm5 3.5A4.5 4.5 0 1 1 7.5 12 4.5 4.5 0 0 1 12 7.500zm0 2A2.5 2.5 0 1 0 14.500 12 2.500 2.500 0 0 0 12 9.500zM17.500 5.500a1 1 0 1 1-1 1 1 1 0 0 1 1-1z"/></svg></a>
+        <a href="#" aria-label="TikTok"><svg viewBox="0 0 24 24"><path d="M16 2h-3v13a3 3 0 1 1-3-3c.3 0 .7 0 1 .1V9.100A6 6 0 1 0 16 15V8.500a7 7 0 0 0 4 1.300V6.800A4 4 0 0 1 16 2z"/></svg></a>
+        <a href="#" aria-label="Snapchat"><svg viewBox="0 0 24 24"><path d="M12 2c3 0 5 2 5 5v2.500c.4.3 1 .4 1.700.5.600.1.600.8.100 1-.7.300-1.300.4-1.500.9-.2.500.9 2 2.700 2.600.4.150.4.700 0 .9-.9.400-1.600.4-2 .6-.2.300-.2 1-.7 1.100-.8.100-1.400-.2-2.300.2-1 .5-1.900 1.700-3 1.700s-2-1.200-3-1.700c-.9-.4-1.500-.1-2.300-.2-.5-.1-.5-.8-.7-1.100-.4-.2-1.100-.2-2-.6-.4-.2-.4-.75 0-.9 1.800-.6 2.900-2.100 2.700-2.600-.2-.5-.8-.6-1.500-.9-.5-.2-.5-.9.100-1 .7-.1 1.300-.2 1.700-.5V7c0-3 2-5 5-5z"/></svg></a>
+        <a href="#" aria-label="YouTube"><svg viewBox="0 0 24 24"><path d="M22 8a3 3 0 0 0-2-2.200C18 5.300 12 5.300 12 5.300s-6 0-8 .5A3 3 0 0 0 2 8a31 31 0 0 0 0 8 3 3 0 0 0 2 2.200c2 .5 8 .5 8 .5s6 0 8-.5a3 3 0 0 0 2-2.200 31 31 0 0 0 0-8zM10 15V9l5 3z"/></svg></a>
+      </div>
+    </div>
+    <div class="sub">
+      <h3>Join our foodie family!</h3>
+      <form onsubmit="event.preventDefault();this.reset();alert('Thank you for subscribing!')">
+        <input type="email" required placeholder="Your email address" aria-label="Email">
+        <button type="submit">Subscribe</button>
+      </form>
+    </div>
+  </div>
+  <div class="copy">© Yummy Nom · Korean Street Food</div>
+</footer>
+
+<script>
+document.querySelectorAll('.heart').forEach(b=>b.addEventListener('click',()=>b.classList.toggle('on')));
+document.querySelectorAll('.card .btn').forEach(b=>b.addEventListener('click',()=>{const t=b.textContent;b.textContent='Added ✓';setTimeout(()=>b.textContent=t,1200)}));
+</script>
+</body>
+</html>

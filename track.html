@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#4a2640"><title>أونه سوشي | تتبع الطلب</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--berry:#4a2640;--pink:#f2cdde;--coral:#d96b58;--paper:#f8f4f1;--white:#fffdfb;--ink:#30272d;--muted:#847780;--line:#e9e1e4;--green:#466a54;--font:"Readex Pro",sans-serif}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--paper);color:var(--ink);font-family:var(--font)}button,input,textarea{font:inherit}button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--coral);outline-offset:3px}.shell{width:min(560px,calc(100% - 28px));margin:0 auto;padding:24px 0 42px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:27px}.brand{display:flex;align-items:center;gap:10px;color:var(--berry);font:600 16px "DM Sans",sans-serif;direction:ltr}.seal{width:37px;height:37px;border-radius:50%;background:var(--pink) url("sushi-logo2.png") center/contain no-repeat}.menu-link{color:var(--muted);font-size:10px;text-decoration:underline;text-underline-offset:3px}.intro{margin-bottom:20px}.eyebrow{color:var(--coral);font-size:10px}.intro h1{margin:7px 0;font-size:25px}.intro p{margin:0;color:var(--muted);font-size:11px;line-height:1.9}.panel{padding:20px;background:var(--white);border:1px solid var(--line);border-radius:6px}.form{display:grid;gap:11px}.form label{display:grid;gap:6px;font-size:10px;color:var(--muted)}.form input{width:100%;height:43px;border:1px solid var(--line);border-radius:4px;padding:0 12px;color:var(--ink);font-size:13px}.primary,.stop{min-height:44px;border:0;border-radius:4px;padding:0 16px;background:var(--berry);color:white;font-size:11px;font-weight:600;cursor:pointer}.primary:disabled{opacity:.55;cursor:not-allowed}.feedback{min-height:16px;margin:3px 0 0;color:#a44949;font-size:10px}.order-info{display:none;margin-top:14px}.order-info.on{display:block}.order-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:13px;border-bottom:1px solid var(--line)}.order-code{font:700 14px "DM Sans",sans-serif;color:var(--berry);direction:ltr}.status{padding:7px 10px;border-radius:4px;background:#fff2df;color:#8a672d;font-size:9px}.status.ready{background:#e8f4e9;color:var(--green)}.status.completed{background:#f2edf1;color:var(--berry)}.progress{display:grid;grid-template-columns:repeat(4,1fr);margin:18px 0}.step{position:relative;text-align:center;color:#a89ca2;font-size:8px}.step:before{content:"";display:block;width:12px;height:12px;margin:0 auto 7px;border-radius:50%;background:#dfd7db;border:2px solid var(--white);box-shadow:0 0 0 1px #dfd7db}.step:after{content:"";position:absolute;top:5px;left:55%;width:90%;height:2px;background:#e5dfe2;z-index:0}.step:last-child:after{display:none}.step.done{color:var(--green)}.step.done:before{background:var(--green);box-shadow:0 0 0 1px var(--green)}.step.done:after{background:var(--green)}.items{display:grid;gap:9px;margin:15px 0}.item{display:flex;justify-content:space-between;gap:10px;font-size:10px}.item small{display:block;margin-top:4px;color:var(--muted);font-size:9px}.total{display:flex;justify-content:space-between;padding-top:12px;border-top:1px solid var(--line);font-size:11px;font-weight:600}.total strong{font:700 13px "DM Sans",sans-serif;direction:ltr}.ring{display:none;align-items:center;gap:12px;margin-top:15px;padding:14px;background:#eff8f0;border:1px solid #cfe2d2;color:var(--green);font-size:10px;line-height:1.7}.ring.on{display:flex}.ring-icon{font-size:23px}.stop{min-height:34px;margin-top:9px;background:var(--green);font-size:9px}.review{display:none;margin-top:14px;padding-top:15px;border-top:1px solid var(--line)}.review.on{display:block}.review h2{margin:0;font-size:13px}.stars{display:flex;gap:6px;margin:10px 0}.stars button{border:0;background:transparent;color:#c5b9bf;font-size:27px;cursor:pointer}.stars button.active{color:#d39a3c}.review textarea{width:100%;min-height:65px;resize:vertical;border:1px solid var(--line);border-radius:4px;padding:9px;font-size:10px}.review .primary{width:100%;margin-top:8px}.fine{margin-top:14px;color:var(--muted);font-size:8px;line-height:1.7;text-align:center}@media(max-width:420px){.shell{padding-top:17px}.panel{padding:15px}.intro h1{font-size:22px}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script>
+</head>
+<body><main class="shell"><header class="top"><a class="brand" href="menu.html"><span class="seal"></span><span>Awna.sushi_</span></a><a class="menu-link" href="menu.html">العودة للمنيو</a></header><section class="intro"><span class="eyebrow">طلبك قريب</span><h1>تتبع طلب أونه سوشي</h1><p>امسح رمز QR عند البوث بعد الطلب، ثم أدخل رقم الطلب المتسلسل وآخر أربعة أرقام من هاتفك.</p></section><section class="panel"><form class="form" id="track-form"><label>رقم الطلب<input name="orderCode" required autocomplete="off" inputmode="numeric" placeholder="1"></label><label>آخر ٤ أرقام من رقم الهاتف<input name="phoneLast4" required inputmode="numeric" pattern="[0-9٠-٩]{4}" maxlength="4" placeholder="1234"></label><button class="primary" type="submit">تتبع الطلب</button><p class="feedback" id="message" role="status" aria-live="polite"></p></form><section class="order-info" id="order-info" aria-live="polite"><div class="order-head"><strong class="order-code" id="order-code"></strong><span class="status" id="status"></span></div><div class="progress" id="progress"><div class="step">تم الطلب</div><div class="step">قيد التحضير</div><div class="step">جاهز</div><div class="step">مكتمل</div></div><div class="items" id="items"></div><div class="total"><span>الإجمالي</span><strong id="total"></strong></div><div class="ring" id="ring"><span class="ring-icon">♬</span><span>طلبك جاهز! توجه إلى البوث لاستلامه.<br><button class="stop" id="stop-ring" type="button">إيقاف التنبيه</button></span></div><section class="review" id="review"><h2>كيف كانت تجربتك؟</h2><div class="stars" role="group" aria-label="تقييم من نجمة إلى خمس نجوم"><button type="button" data-star="1" aria-label="نجمة واحدة">★</button><button type="button" data-star="2" aria-label="نجمتان">★</button><button type="button" data-star="3" aria-label="ثلاث نجمات">★</button><button type="button" data-star="4" aria-label="أربع نجمات">★</button><button type="button" data-star="5" aria-label="خمس نجوم">★</button></div><textarea id="review-comment" maxlength="1000" placeholder="شاركنا رأيك (اختياري)"></textarea><button class="primary" id="send-review" type="button">إرسال التقييم</button><p class="feedback" id="review-message" role="status"></p></section></section></section><p class="fine">ليرنّ التنبيه، اترك صفحة التتبع مفتوحة. قد تمنع إعدادات الهاتف الصوت عند إغلاق الصفحة أو قفل الشاشة.</p></main>
+<script>
+(() => {
+  const form = document.getElementById("track-form"), message = document.getElementById("message"), info = document.getElementById("order-info");
+  let orderCredentials = null, currentOrder = null, selectedRating = 0, pollTimer = null, ringTimer = null, audioContext = null, priorStatus = "";
+  const labels = { awaiting_payment: "بانتظار الدفع", new: "وصل للمطبخ", preparing: "قيد التحضير", ready: "جاهز للاستلام", completed: "تم الاستلام", cancelled: "ملغي" };
+  const stepIndex = { new: 0, preparing: 1, ready: 2, completed: 3 };
+  const normalizeDigits = (value) => String(value).replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)));
+
+  async function fetchOrder() {
+    if (!window.awnaSupabase || !orderCredentials) return;
+    const { data, error } = await window.awnaSupabase.functions.invoke("track-order", { body: orderCredentials });
+    if (error || !data || data.error) {
+      message.textContent = data?.error || "تعذر تحديث حالة الطلب";
+      return;
+    }
+    currentOrder = data;
+    renderOrder(data);
+  }
+
+  function ringOnce() {
+    if (!audioContext || audioContext.state !== "running") return;
+    const start = audioContext.currentTime;
+    [880, 660, 880].forEach((frequency, index) => {
+      const oscillator = audioContext.createOscillator(), gain = audioContext.createGain(), time = start + index * 0.22;
+      oscillator.type = "sine";
+      oscillator.frequency.value = frequency;
+      gain.gain.setValueAtTime(0.0001, time);
+      gain.gain.exponentialRampToValueAtTime(0.18, time + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.18);
+      oscillator.connect(gain); gain.connect(audioContext.destination);
+      oscillator.start(time); oscillator.stop(time + 0.2);
+    });
+  }
+
+  function startRing() {
+    document.getElementById("ring").classList.add("on");
+    if ("vibrate" in navigator) navigator.vibrate([350, 150, 350, 150, 650]);
+    ringOnce();
+    if (!ringTimer) ringTimer = window.setInterval(ringOnce, 2200);
+    if ("Notification" in window && Notification.permission === "granted") new Notification("أونه سوشي", { body: "طلبك جاهز للاستلام" });
+  }
+  function stopRing() {
+    if (ringTimer) window.clearInterval(ringTimer);
+    ringTimer = null;
+    document.getElementById("ring").classList.remove("on");
+  }
+
+  function renderOrder(order) {
+    info.classList.add("on");
+    document.getElementById("order-code").textContent = `طلب رقم ${order.orderCode}`;
+    const status = document.getElementById("status");
+    status.textContent = labels[order.status] || order.status;
+    status.className = `status${order.status === "ready" ? " ready" : order.status === "completed" ? " completed" : ""}`;
+    document.querySelectorAll(".step").forEach((step, index) => step.classList.toggle("done", index <= (stepIndex[order.status] ?? -1)));
+    const items = document.getElementById("items");
+    items.replaceChildren(...order.items.map((item) => {
+      const row = document.createElement("div"), description = document.createElement("span");
+      row.className = "item";
+      description.append(document.createTextNode(`${item.name} × ${item.quantity}`));
+      if (item.note) {
+        const note = document.createElement("small");
+        note.textContent = `ملاحظة: ${item.note}`;
+        description.append(note);
+      }
+      row.append(description);
+      return row;
+    }));
+    document.getElementById("total").textContent = `${Number(order.total).toFixed(2)} AED`;
+    if (order.status === "ready" && priorStatus !== "ready") startRing();
+    if (order.status === "completed") {
+      stopRing();
+      document.getElementById("review").classList.add("on");
+    }
+    priorStatus = order.status;
+  }
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    message.textContent = "";
+    if (!window.awnaSupabase) { message.textContent = "تتبع الطلب غير مهيأ بعد."; return; }
+    audioContext = audioContext || new (window.AudioContext || window.webkitAudioContext)();
+    try { await audioContext.resume(); } catch (_) {}
+    if ("Notification" in window && Notification.permission === "default") Notification.requestPermission();
+    orderCredentials = { orderCode: form.elements.orderCode.value.trim(), phoneLast4: normalizeDigits(form.elements.phoneLast4.value).slice(-4) };
+    await fetchOrder();
+    if (!currentOrder) return;
+    if (pollTimer) window.clearInterval(pollTimer);
+    pollTimer = window.setInterval(fetchOrder, 5000);
+  });
+  document.getElementById("stop-ring").addEventListener("click", stopRing);
+  document.querySelectorAll("[data-star]").forEach((button) => button.addEventListener("click", () => {
+    selectedRating = Number(button.dataset.star);
+    document.querySelectorAll("[data-star]").forEach((star) => star.classList.toggle("active", Number(star.dataset.star) <= selectedRating));
+  }));
+  document.getElementById("send-review").addEventListener("click", async () => {
+    const feedback = document.getElementById("review-message");
+    if (!selectedRating || !orderCredentials) { feedback.textContent = "اختر عدد النجوم أولًا."; return; }
+    const { data, error } = await window.awnaSupabase.functions.invoke("review-order", { body: { ...orderCredentials, rating: selectedRating, comment: document.getElementById("review-comment").value } });
+    feedback.textContent = error || data?.error ? (data?.error || "تعذر إرسال التقييم") : "شكرًا لتقييمك!";
+  });
+  const params = new URLSearchParams(location.search);
+  if (params.get("order")) form.elements.orderCode.value = params.get("order");
+  const last4 = sessionStorage.getItem("awna-last4");
+  if (last4) form.elements.phoneLast4.value = last4;
+})();
+</script></body></html>

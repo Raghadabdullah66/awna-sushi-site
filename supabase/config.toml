@@ -1,0 +1,16 @@
+project_id = "awna-sushi"
+
+[functions.create-checkout]
+verify_jwt = false
+
+[functions.ziina-webhook]
+verify_jwt = false
+
+[functions.track-order]
+verify_jwt = false
+
+[functions.review-order]
+verify_jwt = false
+
+[functions.admin-orders]
+verify_jwt = false

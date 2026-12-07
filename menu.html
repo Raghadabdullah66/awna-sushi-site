@@ -486,6 +486,10 @@
       html[lang="en"] .perk h3 { font-size: 8.5px; letter-spacing: .04em; }
     }
   </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="product-manager.js" defer></script>
+  <script src="order-flow.js" defer></script>
 </head>
 <body>
   <div class="bean-brand" aria-label="Awna Sushi">
@@ -523,6 +527,7 @@
   <aside class="drawer" id="drawer" aria-label="القائمة" aria-hidden="true">
     <button class="drawer-close" id="drawerClose" type="button" aria-label="إغلاق">×</button>
     <a href="#menu" data-go>المنيو</a>
+    <a href="dashboard.html" data-go>لوحة التحكم</a>
     <a href="#about" data-go>من نحن</a>
   </aside>
 
@@ -691,6 +696,7 @@
         <h3>التصفح</h3>
         <a href="#top" data-go>الرئيسية</a>
         <a href="#menu" data-go>المنيو</a>
+        <a href="dashboard.html" data-go>لوحة التحكم</a>
         <a href="#about" data-go>من نحن</a>
       </div>
       <div class="foot-col foot-contact">
