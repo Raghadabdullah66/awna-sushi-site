@@ -778,6 +778,7 @@
     const filterButtons = document.querySelectorAll(".category");
     const dishes = document.querySelectorAll(".dish-card");
     const emptyState = document.querySelector(".empty-state");
+    if (dishes.length === 0) emptyState.style.display = "block";
 
     filterButtons.forEach((button) => {
       button.addEventListener("click", () => {
