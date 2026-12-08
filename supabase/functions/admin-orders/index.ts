@@ -68,7 +68,7 @@ Deno.serve(async (request) => {
         price: Number(product.price),
         base_price: Number(product.basePrice ?? product.price),
         price_label: String(product.priceLabel ?? "").slice(0, 300),
-        image_url: String(product.image ?? "").slice(0, 2000),
+        image_url: String(product.image ?? "").slice(0, String(product.image ?? "").startsWith("data:image/") ? 400000 : 2000),
         active: product.available !== false,
         deleted: product.deleted === true,
         sort_order: index,

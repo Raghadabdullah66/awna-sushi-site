@@ -197,12 +197,12 @@
       reader.onload = () => {
         const image = new Image();
         image.onload = () => {
-          const scale = Math.min(1, 720 / Math.max(image.width, image.height));
+          const scale = Math.min(1, 480 / Math.max(image.width, image.height));
           const canvas = document.createElement("canvas");
           canvas.width = Math.round(image.width * scale);
           canvas.height = Math.round(image.height * scale);
           canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
-          selectedImage = canvas.toDataURL("image/jpeg", 0.8);
+          selectedImage = canvas.toDataURL("image/jpeg", 0.75);
           form.elements.image.value = "";
           dialog.querySelector(".product-image-preview").src = selectedImage;
         };
