@@ -149,7 +149,6 @@
     audioContext.resume().catch(() => {});
     const silent = audioContext.createBuffer(1, 1, 22050), source = audioContext.createBufferSource();
     source.buffer = silent; source.connect(audioContext.destination); source.start(0);
-    if (soundButton) soundButton.textContent = audioContext.state === "running" ? "🔔 الصوت مفعّل" : "🔕 اضغطي لتفعيل الصوت";
   }
   function playNewOrderChime() {
     if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
@@ -167,11 +166,6 @@
       oscillator.start(time); oscillator.stop(time + 0.2);
     });
   }
-  const soundButton = document.createElement("button");
-  soundButton.type = "button";
-  soundButton.textContent = "🔕 اضغطي لتفعيل الصوت";
-  soundButton.addEventListener("click", () => { unlockAudio(); playNewOrderChime(); });
-  connection.append(soundButton);
   ["pointerdown", "touchend", "click", "keydown"].forEach((name) => document.addEventListener(name, () => { if (!audioContext || audioContext.state !== "running") unlockAudio(); }, { passive: true }));
   connection.addEventListener("submit", unlockAudio);
 
