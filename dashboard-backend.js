@@ -36,7 +36,7 @@
         window.dispatchEvent(new CustomEvent("awna:admin-authenticated"));
         loadOrders();
         loadRatings();
-        if (!refreshTimer) refreshTimer = window.setInterval(() => { loadOrders(); loadRatings(); }, 12000);
+        if (!refreshTimer) refreshTimer = window.setInterval(() => { loadOrders(); loadRatings(); }, 6000);
       } else if (event === "SIGNED_OUT") {
         window.clearInterval(refreshTimer);
         refreshTimer = null;
@@ -139,9 +139,14 @@
   function unlockAudio() {
     audioContext = audioContext || new (window.AudioContext || window.webkitAudioContext)();
     audioContext.resume().catch(() => {});
+    const silent = audioContext.createBuffer(1, 1, 22050), source = audioContext.createBufferSource();
+    source.buffer = silent; source.connect(audioContext.destination); source.start(0);
+    if (soundButton) soundButton.textContent = audioContext.state === "running" ? "🔔 الصوت مفعّل" : "🔕 اضغطي لتفعيل الصوت";
   }
   function playNewOrderChime() {
-    if (!audioContext || audioContext.state !== "running") return;
+    if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
+    if (!audioContext) return;
+    audioContext.resume().catch(() => {});
     const start = audioContext.currentTime;
     [660, 880, 1100].forEach((frequency, index) => {
       const oscillator = audioContext.createOscillator(), gain = audioContext.createGain(), time = start + index * 0.22;
@@ -154,7 +159,12 @@
       oscillator.start(time); oscillator.stop(time + 0.2);
     });
   }
-  document.addEventListener("pointerdown", unlockAudio, { once: true });
+  const soundButton = document.createElement("button");
+  soundButton.type = "button";
+  soundButton.textContent = "🔕 اضغطي لتفعيل الصوت";
+  soundButton.addEventListener("click", () => { unlockAudio(); playNewOrderChime(); });
+  connection.append(soundButton);
+  ["pointerdown", "touchend", "click", "keydown"].forEach((name) => document.addEventListener(name, () => { if (!audioContext || audioContext.state !== "running") unlockAudio(); }, { passive: true }));
   connection.addEventListener("submit", unlockAudio);
 
   async function loadOrders() {
