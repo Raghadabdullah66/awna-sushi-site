@@ -29,15 +29,6 @@
     footer.append(name, rating);
     card.append(text, footer);
 
-    const arrow = (label, step) => {
-      const b = el("button", "width:42px;height:42px;border:1px solid #4a2640;background:none;color:#4a2640;font-size:18px;cursor:pointer", label);
-      b.type = "button";
-      b.addEventListener("click", () => { index = (index + step + list.length) % list.length; show(); });
-      return b;
-    };
-    const nav = el("div", "display:flex;gap:12px;justify-content:center;margin-bottom:18px");
-    nav.append(arrow("\u2192", -1), arrow("\u2190", 1));
-
     function show() {
       const r = list[index];
       text.textContent = r.comment;
@@ -51,11 +42,10 @@
       clearInterval(timer);
       if (list.length > 1) timer = setInterval(() => { index = (index + 1) % list.length; show(); }, 5000);
     };
-    nav.addEventListener("click", restart);
     restart();
 
     section.style.padding = "30px 0 20px";
-    section.replaceChildren(title, ...(list.length > 1 ? [nav] : []), card);
+    section.replaceChildren(title, card);
     section.hidden = false;
   }
 
