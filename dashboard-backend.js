@@ -40,6 +40,7 @@
       } else if (event === "SIGNED_OUT") {
         window.clearInterval(refreshTimer);
         refreshTimer = null;
+        knownOrderIds = null;
         connectionMessage.textContent = "تم تسجيل الخروج";
         showOrders([]);
       }
@@ -75,9 +76,9 @@
     const rows = orders.filter((order) => `${order.order_code} ${order.customer_name} ${order.customer_phone}`.toLocaleLowerCase("ar").includes(query));
     body.innerHTML = rows.map((order) => {
       const items = (order.order_items || []).map((item) => `${escapeHtml(item.product_name)} × ${item.quantity}${item.note ? ` <small class="sub">ملاحظة: ${escapeHtml(item.note)}</small>` : ""}`).join("، ");
-      const status = order.payment_status === "paid" ? order.status : order.payment_status === "failed" ? "cancelled" : "awaiting_payment";
-      const options = [["awaiting_payment","بانتظار الدفع"],["new","جديد"],["preparing","قيد التحضير"],["ready","جاهز"],["completed","مكتمل"],["cancelled","ملغي"]];
-      return `<tr><td class="id">طلب ${escapeHtml(order.order_code)}</td><td>${escapeHtml(order.customer_name)}<div class="sub">${escapeHtml(order.customer_phone)}</div></td><td>${items || "—"}</td><td>${new Intl.DateTimeFormat("ar-AE", { hour:"2-digit", minute:"2-digit" }).format(new Date(order.created_at))}</td><td>${Number(order.total).toFixed(2)} AED<div class="sub">${order.payment_status === "paid" ? "مدفوع" : "غير مدفوع"}</div></td><td><select class="status" data-id="${escapeHtml(order.id)}" data-state="${status}" aria-label="حالة الطلب ${escapeHtml(order.order_code)}" ${order.payment_status !== "paid" ? "disabled" : ""}>${options.map(([value,label]) => `<option value="${value}"${value === status ? " selected" : ""}>${label}</option>`).join("")}</select></td></tr>`;
+      const status = order.status;
+      const options = [["new","جديد"],["preparing","قيد التحضير"],["ready","جاهز"],["completed","مكتمل"],["cancelled","ملغي"]];
+      return `<tr><td class="id">طلب ${escapeHtml(order.order_code)}</td><td>${escapeHtml(order.customer_name)}<div class="sub">${escapeHtml(order.customer_phone)}</div></td><td>${items || "—"}</td><td>${new Intl.DateTimeFormat("ar-AE", { hour:"2-digit", minute:"2-digit" }).format(new Date(order.created_at))}</td><td>${Number(order.total).toFixed(2)} AED</td><td><select class="status" data-id="${escapeHtml(order.id)}" data-state="${status}" aria-label="حالة الطلب ${escapeHtml(order.order_code)}">${options.map(([value,label]) => `<option value="${value}"${value === status ? " selected" : ""}>${label}</option>`).join("")}</select>${status === "new" || status === "preparing" ? ` <button type="button" class="ready-btn" data-id="${escapeHtml(order.id)}">تم التجهيز</button>` : ""}</td></tr>`;
     }).join("");
     empty.hidden = rows.length > 0;
     empty.textContent = rows.length ? "" : "لا توجد طلبات بعد، أو لا توجد نتائج مطابقة.";
@@ -89,10 +90,37 @@
   function escapeHtml(value) {
     return String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
   }
+  let audioContext = null;
+  let knownOrderIds = null;
+  function unlockAudio() {
+    audioContext = audioContext || new (window.AudioContext || window.webkitAudioContext)();
+    audioContext.resume().catch(() => {});
+  }
+  function playNewOrderChime() {
+    if (!audioContext || audioContext.state !== "running") return;
+    const start = audioContext.currentTime;
+    [660, 880, 1100].forEach((frequency, index) => {
+      const oscillator = audioContext.createOscillator(), gain = audioContext.createGain(), time = start + index * 0.22;
+      oscillator.type = "sine";
+      oscillator.frequency.value = frequency;
+      gain.gain.setValueAtTime(0.0001, time);
+      gain.gain.exponentialRampToValueAtTime(0.3, time + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.18);
+      oscillator.connect(gain); gain.connect(audioContext.destination);
+      oscillator.start(time); oscillator.stop(time + 0.2);
+    });
+  }
+  document.addEventListener("pointerdown", unlockAudio, { once: true });
+  connection.addEventListener("submit", unlockAudio);
+
   async function loadOrders() {
     const { data, error } = await supabase.functions.invoke("admin-orders", { body: { action: "list" } });
     if (error || data?.error) { connectionMessage.textContent = data?.error || "تعذر تحميل الطلبات"; return; }
-    showOrders(data.orders || []);
+    const incoming = data.orders || [];
+    const currentIds = new Set(incoming.map((order) => order.id));
+    if (knownOrderIds && incoming.some((order) => !knownOrderIds.has(order.id))) playNewOrderChime();
+    knownOrderIds = currentIds;
+    showOrders(incoming);
     connectionMessage.textContent = `متصل · ${orders.length} طلب`;
   }
   async function loadRatings() {
@@ -108,6 +136,15 @@
     if (!select) return;
     select.disabled = true;
     const { data, error } = await supabase.functions.invoke("admin-orders", { body: { action: "update-status", orderId: select.dataset.id, status: select.value } });
+    if (error || data?.error) connectionMessage.textContent = data?.error || "تعذر حفظ الحالة";
+    await loadOrders();
+  });
+
+  if (supabase) body.addEventListener("click", async (event) => {
+    const button = event.target.closest("button.ready-btn");
+    if (!button) return;
+    button.disabled = true;
+    const { data, error } = await supabase.functions.invoke("admin-orders", { body: { action: "update-status", orderId: button.dataset.id, status: "ready" } });
     if (error || data?.error) connectionMessage.textContent = data?.error || "تعذر حفظ الحالة";
     await loadOrders();
   });

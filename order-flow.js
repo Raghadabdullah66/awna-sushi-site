@@ -7,6 +7,21 @@
   let totalLabel;
   let statusLabel;
   let checkoutButton;
+  const strings = {
+    ar: { cart: "السلة", addToCart: "أضف للسلة +", title: "طلبك من أونه سوشي", close: "إغلاق", name: "الاسم", phone: "رقم الهاتف", total: "الإجمالي", submit: "إرسال الطلب", submitting: "جارٍ إرسال الطلب...", hint: "يصل طلبك مباشرة إلى المطبخ. الدفع يكون عند المحل.", perPiece: "AED لكل قطعة", remove: "حذف", quantity: "الكمية", note: "ملاحظة للصنف، مثل: جبن زيادة", notConfigured: "إرسال الطلب غير مهيأ بعد. يلزم إعداد مشروع Supabase ومفاتيحه.", received: "تم استلام طلبك رقم", thanks: "شكرًا لك!", sendFailed: "تعذر إرسال الطلب", connectFailed: "تعذر الاتصال بالخادم" },
+    en: { cart: "Cart", addToCart: "Add to cart +", title: "Your order from Awna Sushi", close: "Close", name: "Name", phone: "Phone", total: "Total", submit: "Send order", submitting: "Sending order...", hint: "Your order goes straight to the kitchen. Payment is at the store.", perPiece: "AED each", remove: "Remove", quantity: "Quantity", note: "Note for this item, e.g. extra cheese", notConfigured: "Ordering is not set up yet. A Supabase project and keys are required.", received: "Your order number is", thanks: "Thank you!", sendFailed: "Could not send the order", connectFailed: "Could not reach the server" },
+  };
+  const t = (key) => strings[document.documentElement.lang === "en" ? "en" : "ar"][key];
+
+  function applyLanguage() {
+    if (!dialog) return;
+    dialog.dir = document.documentElement.lang === "en" ? "ltr" : "rtl";
+    document.querySelector("#order-cart [data-i18n]").textContent = t("cart");
+    dialog.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
+    dialog.querySelector(".cart-close").setAttribute("aria-label", t("close"));
+    document.querySelectorAll(".add-order").forEach((button) => { button.textContent = t("addToCart"); });
+    renderCart();
+  }
 
   function buildUI() {
     if (document.getElementById("order-cart")) return;
@@ -18,14 +33,13 @@
     button.className = "cart-fab";
     button.type = "button";
     button.id = "order-cart";
-    button.innerHTML = `السلة <span class="cart-count">0</span>`;
+    button.innerHTML = `<span data-i18n="cart">السلة</span> <span class="cart-count">0</span>`;
     document.body.append(button);
 
     dialog = document.createElement("dialog");
     dialog.className = "cart-dialog";
-    dialog.innerHTML = `<form class="cart-content" id="checkout-form"><div class="cart-header"><h2>طلبك من أونه سوشي</h2><button class="cart-close" type="button" aria-label="إغلاق">×</button></div><div class="cart-lines"></div><div class="checkout-form"><label>الاسم<input name="name" autocomplete="name" required maxlength="80"></label><label>رقم الهاتف<input name="phone" type="tel" autocomplete="tel" required minlength="8" maxlength="18" placeholder="05xxxxxxxx"></label><label class="wide">البريد الإلكتروني<input name="email" type="email" autocomplete="email" required></label></div><div class="cart-total"><span>الإجمالي</span><strong></strong></div><div class="checkout-message" role="status" aria-live="polite"></div><button class="checkout-submit" type="submit">المتابعة للدفع الإلكتروني</button><p class="cart-hint">سيُفتح الدفع الآمن لدى Ziina. لا ندخل بيانات البطاقة في هذا الموقع.</p></form>`;
+    dialog.innerHTML = `<form class="cart-content" id="checkout-form"><div class="cart-header"><h2 data-i18n="title">طلبك من أونه سوشي</h2><button class="cart-close" type="button" aria-label="إغلاق">×</button></div><div class="cart-lines"></div><div class="checkout-form"><label><span data-i18n="name">الاسم</span><input name="name" autocomplete="name" required maxlength="80"></label><label><span data-i18n="phone">رقم الهاتف</span><input name="phone" type="tel" autocomplete="tel" required minlength="8" maxlength="18" placeholder="05xxxxxxxx"></label></div><div class="cart-total"><span data-i18n="total">الإجمالي</span><strong></strong></div>    <div class="checkout-message" role="status" aria-live="polite"></div><button class="checkout-submit" type="submit" data-i18n="submit">إرسال الطلب</button><p class="cart-hint" data-i18n="hint">يصل طلبك مباشرة إلى المطبخ. الدفع يكون عند المحل.</p></form>`;
     document.body.append(dialog);
-    dialog.querySelector(".cart-hint").textContent = "سيُفتح الدفع الآمن لدى Ziina. لا ندخل بيانات البطاقة في هذا الموقع.";
     cartList = dialog.querySelector(".cart-lines");
     totalLabel = dialog.querySelector(".cart-total strong");
     statusLabel = dialog.querySelector(".checkout-message");
@@ -54,10 +68,12 @@
     });
     form.addEventListener("submit", submitOrder);
     updateCartButton();
+    applyLanguage();
+    new MutationObserver(applyLanguage).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
   }
 
   function renderCart() {
-    cartList.innerHTML = [...cart.values()].map((item) => `<div class="cart-line" data-id="${escapeHtml(item.id)}"><img src="${escapeHtml(item.image)}" alt=""><div><div class="cart-line-name">${escapeHtml(item.name)}</div><div class="cart-line-price">${Number(item.price).toFixed(2)} AED لكل قطعة · <button type="button" data-remove="${escapeHtml(item.id)}" style="border:0;background:none;color:#a44949;padding:0;font:inherit">حذف</button></div></div><input data-quantity type="number" inputmode="numeric" min="1" max="30" value="${item.quantity}" aria-label="الكمية ${escapeHtml(item.name)}"><textarea data-note maxlength="300" placeholder="ملاحظة للصنف، مثل: جبن زيادة">${escapeHtml(item.note)}</textarea></div>`).join("");
+    cartList.innerHTML = [...cart.values()].map((item) => `<div class="cart-line" data-id="${escapeHtml(item.id)}"><img src="${escapeHtml(item.image)}" alt=""><div><div class="cart-line-name">${escapeHtml(item.name)}</div><div class="cart-line-price">${Number(item.price).toFixed(2)} ${t("perPiece")} · <button type="button" data-remove="${escapeHtml(item.id)}" style="border:0;background:none;color:#a44949;padding:0;font:inherit">${t("remove")}</button></div></div><input data-quantity type="number" inputmode="numeric" min="1" max="30" value="${item.quantity}" aria-label="${t("quantity")} ${escapeHtml(item.name)}"><textarea data-note maxlength="300" placeholder="${t("note")}">${escapeHtml(item.note)}</textarea></div>`).join("");
     const total = [...cart.values()].reduce((sum, item) => sum + Number(item.price) * item.quantity, 0);
     totalLabel.textContent = `${total.toFixed(2)} AED`;
     checkoutButton.disabled = cart.size === 0;
@@ -92,7 +108,7 @@
       const add = document.createElement("button");
       add.className = "add-order";
       add.type = "button";
-      add.textContent = "أضف للسلة +";
+      add.textContent = t("addToCart");
       add.addEventListener("click", () => addProduct(product));
       card.querySelector(".dish-info")?.append(add);
     });
@@ -103,27 +119,32 @@
     statusLabel.textContent = "";
     const supabase = window.awnaSupabase;
     if (!supabase) {
-      statusLabel.textContent = "الدفع الإلكتروني غير مهيأ بعد. يلزم إعداد مشروع Supabase ومفاتيحه.";
+      statusLabel.textContent = t("notConfigured");
       return;
     }
     const form = event.currentTarget;
     const body = {
       name: form.elements.name.value.trim(),
-      email: form.elements.email.value.trim(),
       phone: form.elements.phone.value.trim(),
       items: [...cart.values()].map((item) => ({ id: item.id, quantity: item.quantity, note: item.note })),
     };
     checkoutButton.disabled = true;
-    checkoutButton.textContent = "جارٍ تجهيز الدفع...";
+    checkoutButton.textContent = t("submitting");
     try {
-      const { data, error } = await supabase.functions.invoke("create-checkout", { body });
-      if (error || !data?.checkoutUrl) throw new Error(data?.error || "تعذر بدء الدفع");
+      const { data, error } = await supabase.functions.invoke("place-order", { body });
+      if (error || !data?.orderCode) throw new Error(data?.error || t("sendFailed"));
       sessionStorage.setItem("awna-last4", body.phone.replace(/\D/g, "").slice(-4));
-      location.assign(data.checkoutUrl);
+      cart.clear();
+      renderCart();
+      form.reset();
+      statusLabel.textContent = `${t("received")} ${data.orderCode}. ${t("thanks")}`;
+      statusLabel.style.color = "#3c7a4a";
     } catch (error) {
-      statusLabel.textContent = error.message || "تعذر الاتصال بخدمة الدفع";
-      checkoutButton.disabled = false;
-      checkoutButton.textContent = "المتابعة للدفع الإلكتروني";
+      statusLabel.textContent = error.message || t("connectFailed");
+      statusLabel.style.color = "";
+    } finally {
+      checkoutButton.textContent = t("submit");
+      checkoutButton.disabled = cart.size === 0;
     }
   }
 

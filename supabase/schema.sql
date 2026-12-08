@@ -31,6 +31,8 @@ create table if not exists public.menu_items (
 );
 alter table public.menu_items add column if not exists base_price numeric(8,2) not null default 0;
 update public.menu_items set base_price = price where base_price = 0;
+alter table public.menu_items drop constraint if exists menu_items_category_check;
+alter table public.menu_items add constraint menu_items_category_check check (category in ('sushi','ramen','salad','sides','drink','dessert'));
 
 create table if not exists public.orders (
   id uuid primary key default gen_random_uuid(),
@@ -38,22 +40,17 @@ create table if not exists public.orders (
   order_code text not null unique,
   tracking_token uuid not null default gen_random_uuid() unique,
   customer_name text not null,
-  customer_email text not null,
+  customer_email text,
   customer_phone text not null,
   total numeric(8,2) not null check (total >= 0),
-  payment_status text not null default 'pending' check (payment_status in ('pending','paid','failed','refunded')),
-  status text not null default 'awaiting_payment' check (status in ('awaiting_payment','new','preparing','ready','completed','cancelled')),
-  ziina_payment_intent_id text unique,
-  tap_charge_id text unique,
+  status text not null default 'new' check (status in ('new','preparing','ready','completed','cancelled')),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
 alter table public.orders add column if not exists order_number bigint;
-alter table public.orders add column if not exists ziina_payment_intent_id text;
 update public.orders set order_number = nextval('public.awna_order_number_seq') where order_number is null;
 alter table public.orders alter column order_number set not null;
 create unique index if not exists orders_order_number_idx on public.orders(order_number);
-create unique index if not exists orders_ziina_payment_intent_idx on public.orders(ziina_payment_intent_id) where ziina_payment_intent_id is not null;
 
 create or replace function public.next_order_number()
 returns bigint
@@ -107,19 +104,61 @@ create policy "Staff reads staff roster" on public.staff_users for select to aut
 insert into public.menu_items (id,name,category,price,base_price,price_label,image_url,sort_order) values
 ('m-original','أوريجنال رول','sushi',35,35,'6 قطع في الصحن','m-original.png',1),
 ('m-classic','كلاسيك رول','sushi',35,35,'6 قطع في الصحن','m-classic.png',2),
-('m-dragon','دراقون رول','sushi',43,43,'6 قطع في الصحن','m-dragon.png',3),
-('m-ramen','رامن','ramen',43,43,'','m-ramen.png',4),
+('m-dragon','دراقون رول','sushi',35,35,'6 قطع في الصحن','m-dragon.png',3),
+('m-ramen','رامن','ramen',35,35,'شيتوس أو أمواج','m-ramen.png',4),
 ('m-omelette','أومليت رامن','ramen',43,43,'','m-omelette.png',5),
-('m-crab','سلطة كراب','salad',38,38,'','m-crab.png',6),
-('m-dynamite','ديناميت','sides',48,48,'روبيان 48 AED · دجاج 36 AED','m-dynamite.png',7),
-('m-fries','بطاطس','sides',12,12,'بدون جبن 12 AED · بالجبن 15 AED','m-fries.png',8),
-('m-corndog','كورن دوغ','sides',27,27,'','m-corndog.png',9),
-('m-pepsi','ببسي','drink',7,7,'','m-pepsi.png',10),
-('m-cola','كولا','drink',7,7,'','m-cola.png',11),
-('m-dew','ديو','drink',7,7,'','m-dew.png',12),
-('m-fanta','فانتا برتقال','drink',7,7,'','m-fanta.png',13),
-('m-water','ماي','drink',3,3,'','m-water.png',14)
+('m-crab','سلطة كراب','salad',25,25,'','m-crab.png',6),
+('m-dynamite','ديناميت دجاج','sides',32,32,'دجاج','m-dynamite.png',7),
+('m-fries-cheese','بطاطس حلزوني بالجبن','sides',15,15,'بالجبن','m-fries.png',8),
+('m-fries-plain','بطاطس حلزوني بدون جبن','sides',12,12,'بدون جبن','m-fries.png',9),
+('m-corndog','كورن دوغ','sides',25,25,'','m-corndog.png',10),
+('m-pepsi','بيبسي','drink',4,4,'','m-pepsi.png',11),
+('m-cola','كولا','drink',4,4,'','m-cola.png',12),
+('m-fanta','فانتا','drink',4,4,'','m-fanta.png',13),
+('m-dew','ديو','drink',4,4,'','m-dew.png',14),
+('m-water','ماي','drink',2,2,'','m-water.png',15),
+('m-kimbap','كيمباب','sushi',15,15,'','menu-kimbap-placeholder.svg',16),
+('m-swiss-roll','سويس رول','dessert',10,10,'','menu-new-item-placeholder.svg',17),
+('m-tiramisu','تراميسو','dessert',23,23,'','menu-new-item-placeholder.svg',18),
+('m-cheesecake','تشيز كيك','dessert',23,23,'','menu-new-item-placeholder.svg',19),
+('m-tbm-cake','كيكة TBM','dessert',20,20,'٤ قطع','menu-new-item-placeholder.svg',20)
 on conflict (id) do nothing;
+
+update public.menu_items as item set
+  name = seed.name,
+  category = seed.category,
+  price = seed.price,
+  base_price = seed.price,
+  price_label = seed.price_label,
+  sort_order = seed.sort_order,
+  active = true,
+  deleted = false,
+  updated_at = now()
+from (values
+  ('m-original','أوريجنال رول','sushi',35::numeric,'6 قطع في الصحن',1),
+  ('m-classic','كلاسيك رول','sushi',35::numeric,'6 قطع في الصحن',2),
+  ('m-dragon','دراقون رول','sushi',35::numeric,'6 قطع في الصحن',3),
+  ('m-ramen','رامن','ramen',35::numeric,'شيتوس أو أمواج',4),
+  ('m-crab','سلطة كراب','salad',25::numeric,'',6),
+  ('m-dynamite','ديناميت دجاج','sides',32::numeric,'دجاج',7),
+  ('m-fries-cheese','بطاطس حلزوني بالجبن','sides',15::numeric,'بالجبن',8),
+  ('m-fries-plain','بطاطس حلزوني بدون جبن','sides',12::numeric,'بدون جبن',9),
+  ('m-corndog','كورن دوغ','sides',25::numeric,'',10),
+  ('m-pepsi','بيبسي','drink',4::numeric,'',11),
+  ('m-cola','كولا','drink',4::numeric,'',12),
+  ('m-fanta','فانتا','drink',4::numeric,'',13),
+  ('m-dew','ديو','drink',4::numeric,'',14),
+  ('m-water','ماي','drink',2::numeric,'',15),
+  ('m-kimbap','كيمباب','sushi',15::numeric,'',16),
+  ('m-swiss-roll','سويس رول','dessert',10::numeric,'',17),
+  ('m-tiramisu','تراميسو','dessert',23::numeric,'',18),
+  ('m-cheesecake','تشيز كيك','dessert',23::numeric,'',19),
+  ('m-tbm-cake','كيكة TBM','dessert',20::numeric,'٤ قطع',20)
+) as seed(id,name,category,price,price_label,sort_order)
+where item.id = seed.id;
+
+update public.menu_items set image_url = 'menu-kimbap-placeholder.svg', updated_at = now() where id = 'm-kimbap';
+update public.menu_items set active = false, deleted = true, updated_at = now() where id in ('m-omelette','m-fries');
 
 do $$ begin
   if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'orders') then

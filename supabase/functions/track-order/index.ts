@@ -21,7 +21,7 @@ Deno.serve(async (request) => {
 
     const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
     const { data: order, error } = await supabase.from("orders")
-      .select("id,order_code,customer_phone,total,payment_status,status,created_at")
+      .select("id,order_code,customer_phone,total,status,created_at")
       .eq("order_code", code).maybeSingle();
     if (error) throw error;
     if (!order || !order.customer_phone.endsWith(last4)) return json({ error: "لم نعثر على الطلب. تحقق من الرقم والهاتف." }, 404);
@@ -32,7 +32,6 @@ Deno.serve(async (request) => {
     return json({
       orderCode: order.order_code,
       total: order.total,
-      paymentStatus: order.payment_status,
       status: order.status,
       items: (items ?? []).map((item) => ({ name: item.product_name, quantity: item.quantity, note: item.note })),
     });

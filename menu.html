@@ -488,6 +488,11 @@
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="config.js"></script>
+  <script src="firebase-init.js"></script>
   <script src="product-manager.js" defer></script>
   <script src="order-flow.js" defer></script>
 </head>
@@ -527,7 +532,6 @@
   <aside class="drawer" id="drawer" aria-label="القائمة" aria-hidden="true">
     <button class="drawer-close" id="drawerClose" type="button" aria-label="إغلاق">×</button>
     <a href="#menu" data-go>المنيو</a>
-    <a href="dashboard.html" data-go>لوحة التحكم</a>
     <a href="#about" data-go>من نحن</a>
   </aside>
 
@@ -573,103 +577,117 @@
         <button class="category" type="button" data-filter="salad" aria-pressed="false">سلطات</button>
         <button class="category" type="button" data-filter="sides" aria-pressed="false">أطباق جانبية</button>
         <button class="category" type="button" data-filter="drink" aria-pressed="false">مشروبات</button>
+        <button class="category" type="button" data-filter="dessert" aria-pressed="false">حلويات</button>
       </div>
 
       <div class="menu-grid" aria-live="polite">
-<article class="dish-card mcard" data-category="sushi">
+<article class="dish-card mcard" data-category="sushi" data-product-id="m-original">
 <div class="dish-visual pink"><img src="m-original.png" alt="أوريجنال رول" loading="lazy"></div>
 <div class="dish-info">
 <div class="dish-title-line"><h3 class="dish-title">أوريجنال رول</h3><span class="dish-price">35 AED</span></div>
-<p class="dish-description">رول مغلف بورق البوري الأسود لمحبي الطعم الياباني الأصيل والتقليدي.</p>
-<div class="dish-meta"><span>6 قطع في الصحن</span></div>
+<div class="dish-meta"><span>6 قطع</span></div>
 </div>
 </article>
-<article class="dish-card mcard" data-category="sushi">
+<article class="dish-card mcard" data-category="sushi" data-product-id="m-classic">
 <div class="dish-visual pink"><img src="m-classic.png" alt="كلاسيك رول" loading="lazy"></div>
 <div class="dish-info">
 <div class="dish-title-line"><h3 class="dish-title">كلاسيك رول</h3><span class="dish-price">35 AED</span></div>
-<p class="dish-description">رول مغطى بالأرز من الخارج لنكهة كلاسيكية متوازنة.</p>
-<div class="dish-meta"><span>6 قطع في الصحن</span></div>
+<div class="dish-meta"><span>6 قطع</span></div>
 </div>
 </article>
-<article class="dish-card mcard" data-category="sushi">
+<article class="dish-card mcard" data-category="sushi" data-product-id="m-dragon">
 <div class="dish-visual pink"><img src="m-dragon.png" alt="دراقون رول" loading="lazy"></div>
 <div class="dish-info">
-<div class="dish-title-line"><h3 class="dish-title">دراقون رول</h3><span class="dish-price">43 AED</span></div>
-<p class="dish-description">رول سبايسي مغطى بالشيتوز المقرمش، نكهة حارة ومميزة 🌶️</p>
-<div class="dish-meta"><span>6 قطع في الصحن</span></div>
+<div class="dish-title-line"><h3 class="dish-title">دراقون رول</h3><span class="dish-price">35 AED</span></div>
+<div class="dish-meta"><span>6 قطع</span></div>
 </div>
 </article>
-<article class="dish-card mcard" data-category="ramen">
+<article class="dish-card mcard" data-category="ramen" data-product-id="m-ramen">
 <div class="dish-visual pink"><img src="m-ramen.png" alt="رامن" loading="lazy"></div>
 <div class="dish-info">
-<div class="dish-title-line"><h3 class="dish-title">رامن</h3><span class="dish-price">43 AED</span></div>
-<p class="dish-description">اختر إضافتك: شبس شيتوس أو شبس أمواج.</p>
+<div class="dish-title-line"><h3 class="dish-title">رامن</h3><span class="dish-price">35 AED</span></div>
+<div class="dish-meta"><span>الخيار: شيتوس أو أمواج</span></div>
 </div>
 </article>
-<article class="dish-card mcard" data-category="ramen">
-<div class="dish-visual pink"><img src="m-omelette.png" alt="أومليت رامن" loading="lazy"></div>
-<div class="dish-info">
-<div class="dish-title-line"><h3 class="dish-title">أومليت رامن</h3><span class="dish-price">43 AED</span></div>
-<p class="dish-description">نودلز الرامن مع البيض والجبن الذائب، مغطاة بصوصنا الخاص لمذاق غني ومميز.</p>
-</div>
-</article>
-<article class="dish-card mcard" data-category="salad">
+<article class="dish-card mcard" data-category="salad" data-product-id="m-crab">
 <div class="dish-visual pink"><img src="m-crab.png" alt="سلطة كراب" loading="lazy"></div>
 <div class="dish-info">
-<div class="dish-title-line"><h3 class="dish-title">سلطة كراب</h3><span class="dish-price">38 AED</span></div>
-<p class="dish-description">مذاق كريمي وطعم مميز.</p>
+<div class="dish-title-line"><h3 class="dish-title">سلطة كراب</h3><span class="dish-price">25 AED</span></div>
 </div>
 </article>
-<article class="dish-card mcard" data-category="sides">
+<article class="dish-card mcard" data-category="sides" data-product-id="m-dynamite">
 <div class="dish-visual pink"><img src="m-dynamite.png" alt="ديناميت" loading="lazy"></div>
 <div class="dish-info">
-<div class="dish-title-line"><h3 class="dish-title">ديناميت</h3></div>
-<div class="dish-meta"><span>روبيان 48 AED</span><span>دجاج 36 AED</span></div>
+<div class="dish-title-line"><h3 class="dish-title">ديناميت دجاج</h3><span class="dish-price">32 AED</span></div>
 </div>
 </article>
-<article class="dish-card mcard" data-category="sides">
+<article class="dish-card mcard" data-category="sides" data-product-id="m-fries-cheese">
 <div class="dish-visual pink"><img src="m-fries.png" alt="بطاطس" loading="lazy"></div>
 <div class="dish-info">
-<div class="dish-title-line"><h3 class="dish-title">بطاطس</h3></div>
-<div class="dish-meta"><span>بدون جبن 12 AED</span><span>بالجبن 15 AED</span></div>
+<div class="dish-title-line"><h3 class="dish-title">بطاطس حلزوني بالجبن</h3><span class="dish-price">15 AED</span></div>
 </div>
 </article>
-<article class="dish-card mcard" data-category="sides">
+<article class="dish-card mcard" data-category="sides" data-product-id="m-fries-plain">
+<div class="dish-visual pink"><img src="m-fries.png" alt="بطاطس حلزوني بدون جبن" loading="lazy"></div>
+<div class="dish-info">
+<div class="dish-title-line"><h3 class="dish-title">بطاطس حلزوني بدون جبن</h3><span class="dish-price">12 AED</span></div>
+</div>
+</article>
+<article class="dish-card mcard" data-category="sides" data-product-id="m-corndog">
 <div class="dish-visual pink"><img src="m-corndog.png" alt="كورن دوغ" loading="lazy"></div>
 <div class="dish-info">
-<div class="dish-title-line"><h3 class="dish-title">كورن دوغ</h3><span class="dish-price">27 AED</span></div>
+<div class="dish-title-line"><h3 class="dish-title">كورن دوغ</h3><span class="dish-price">25 AED</span></div>
 </div>
 </article>
-<article class="dish-card mcard" data-category="drink">
+<article class="dish-card mcard" data-category="drink" data-product-id="m-pepsi">
 <div class="dish-visual pink"><img src="m-pepsi.png" alt="ببسي" loading="lazy"></div>
 <div class="dish-info">
-<div class="dish-title-line"><h3 class="dish-title">ببسي</h3><span class="dish-price">7 AED</span></div>
+<div class="dish-title-line"><h3 class="dish-title">بيبسي</h3><span class="dish-price">4 AED</span></div>
 </div>
 </article>
-<article class="dish-card mcard" data-category="drink">
+<article class="dish-card mcard" data-category="drink" data-product-id="m-cola">
 <div class="dish-visual pink"><img src="m-cola.png" alt="كولا" loading="lazy"></div>
 <div class="dish-info">
-<div class="dish-title-line"><h3 class="dish-title">كولا</h3><span class="dish-price">7 AED</span></div>
+<div class="dish-title-line"><h3 class="dish-title">كولا</h3><span class="dish-price">4 AED</span></div>
 </div>
 </article>
-<article class="dish-card mcard" data-category="drink">
+<article class="dish-card mcard" data-category="drink" data-product-id="m-dew">
 <div class="dish-visual pink"><img src="m-dew.png" alt="ديو" loading="lazy"></div>
 <div class="dish-info">
-<div class="dish-title-line"><h3 class="dish-title">ديو</h3><span class="dish-price">7 AED</span></div>
+<div class="dish-title-line"><h3 class="dish-title">ديو</h3><span class="dish-price">4 AED</span></div>
 </div>
 </article>
-<article class="dish-card mcard" data-category="drink">
+<article class="dish-card mcard" data-category="drink" data-product-id="m-fanta">
 <div class="dish-visual pink"><img src="m-fanta.png" alt="فانتا برتقال" loading="lazy"></div>
 <div class="dish-info">
-<div class="dish-title-line"><h3 class="dish-title">فانتا برتقال</h3><span class="dish-price">7 AED</span></div>
+<div class="dish-title-line"><h3 class="dish-title">فانتا</h3><span class="dish-price">4 AED</span></div>
 </div>
 </article>
-<article class="dish-card mcard" data-category="drink">
+<article class="dish-card mcard" data-category="drink" data-product-id="m-water">
 <div class="dish-visual pink"><img src="m-water.png" alt="ماي" loading="lazy"></div>
 <div class="dish-info">
-<div class="dish-title-line"><h3 class="dish-title">ماي</h3><span class="dish-price">3 AED</span></div>
+<div class="dish-title-line"><h3 class="dish-title">ماي</h3><span class="dish-price">2 AED</span></div>
 </div>
+</article>
+<article class="dish-card mcard" data-category="sushi" data-product-id="m-kimbap">
+<div class="dish-visual pink"><img src="menu-kimbap-placeholder.svg" alt="كيمباب" loading="lazy"></div>
+<div class="dish-info"><div class="dish-title-line"><h3 class="dish-title">كيمباب</h3><span class="dish-price">15 AED</span></div></div>
+</article>
+<article class="dish-card mcard" data-category="dessert" data-product-id="m-swiss-roll">
+<div class="dish-visual pink"><img src="menu-new-item-placeholder.svg" alt="سويس رول" loading="lazy"></div>
+<div class="dish-info"><div class="dish-title-line"><h3 class="dish-title">سويس رول</h3><span class="dish-price">10 AED</span></div></div>
+</article>
+<article class="dish-card mcard" data-category="dessert" data-product-id="m-tiramisu">
+<div class="dish-visual pink"><img src="menu-new-item-placeholder.svg" alt="تراميسو" loading="lazy"></div>
+<div class="dish-info"><div class="dish-title-line"><h3 class="dish-title">تراميسو</h3><span class="dish-price">23 AED</span></div></div>
+</article>
+<article class="dish-card mcard" data-category="dessert" data-product-id="m-cheesecake">
+<div class="dish-visual pink"><img src="menu-new-item-placeholder.svg" alt="تشيز كيك" loading="lazy"></div>
+<div class="dish-info"><div class="dish-title-line"><h3 class="dish-title">تشيز كيك</h3><span class="dish-price">23 AED</span></div></div>
+</article>
+<article class="dish-card mcard" data-category="dessert" data-product-id="m-tbm-cake">
+<div class="dish-visual pink"><img src="menu-new-item-placeholder.svg" alt="كيكة TBM" loading="lazy"></div>
+<div class="dish-info"><div class="dish-title-line"><h3 class="dish-title">كيكة TBM</h3><span class="dish-price">20 AED</span></div><div class="dish-meta"><span>٤ قطع</span></div></div>
 </article>
       </div>
       <p class="empty-state">لا توجد أصناف في هذه الفئة حاليًا.</p>
@@ -696,7 +714,6 @@
         <h3>التصفح</h3>
         <a href="#top" data-go>الرئيسية</a>
         <a href="#menu" data-go>المنيو</a>
-        <a href="dashboard.html" data-go>لوحة التحكم</a>
         <a href="#about" data-go>من نحن</a>
       </div>
       <div class="foot-col foot-contact">
@@ -743,39 +760,47 @@
       "أوريجنال رول": "Original Roll",
       "35 AED": "AED 35",
       "رول مغلف بورق البوري الأسود لمحبي الطعم الياباني الأصيل والتقليدي.": "A roll wrapped in black nori for lovers of the authentic, traditional Japanese taste.",
-      "6 قطع في الصحن": "6 pieces per plate",
+      "6 قطع": "6 pieces",
+      "الخيار: شيتوس أو أمواج": "Choice: Cheetos or Amwaj chips",
       "كلاسيك رول": "Classic Roll",
       "رول مغطى بالأرز من الخارج لنكهة كلاسيكية متوازنة.": "A roll coated with rice on the outside for a balanced classic flavor.",
       "دراقون رول": "Dragon Roll",
-      "43 AED": "AED 43",
+      "32 AED": "AED 32",
+      "25 AED": "AED 25",
       "رول سبايسي مغطى بالشيتوز المقرمش، نكهة حارة ومميزة 🌶️": "A spicy roll coated in crunchy Cheetos, with a hot and distinctive flavor 🌶️",
       "رامن": "Ramen",
-      "اختر إضافتك: شبس شيتوس أو شبس أمواج.": "Choose your topping: Cheetos chips or Amwaj chips.",
-      "أومليت رامن": "Omelette Ramen",
-      "نودلز الرامن مع البيض والجبن الذائب، مغطاة بصوصنا الخاص لمذاق غني ومميز.": "Ramen noodles with egg and melted cheese, topped with our special sauce for a rich, unique taste.",
       "سلطة كراب": "Crab Salad",
-      "38 AED": "AED 38",
       "مذاق كريمي وطعم مميز.": "Creamy taste and a distinctive flavor.",
       "ديناميت": "Dynamite",
-      "روبيان 48 AED": "Shrimp AED 48",
-      "دجاج 36 AED": "Chicken AED 36",
+      "ديناميت دجاج": "Chicken Dynamite",
       "بطاطس": "Curly Fries",
-      "بدون جبن 12 AED": "No cheese AED 12",
-      "بالجبن 15 AED": "With cheese AED 15",
+      "بطاطس حلزوني بالجبن": "Curly Fries with Cheese",
+      "بطاطس حلزوني بدون جبن": "Curly Fries without Cheese",
       "كورن دوغ": "Corn Dog",
-      "27 AED": "AED 27",
-      "ببسي": "Pepsi",
-      "7 AED": "AED 7",
+      "بيبسي": "Pepsi",
+      "كيمباب": "Kimbap",
+      "سويس رول": "Swiss Roll",
+      "تراميسو": "Tiramisu",
+      "تشيز كيك": "Cheesecake",
+      "كيكة TBM": "TBM Cake",
+      "٤ قطع": "4 pieces",
+      "حلويات": "Desserts",
+      "15 AED": "AED 15",
+      "10 AED": "AED 10",
+      "23 AED": "AED 23",
+      "20 AED": "AED 20",
+      "4 AED": "AED 4",
+      "2 AED": "AED 2",
       "كولا": "Cola",
       "ديو": "Dew",
-      "فانتا برتقال": "Fanta Orange",
+      "فانتا": "Fanta",
       "ماي": "Water",
-      "3 AED": "AED 3",
       "كل الأصناف": "All items",
       "سوشي": "Sushi",
       "سلطات": "Salads",
       "أطباق جانبية": "Sides",
       "مشروبات": "Drinks",
+      "حلويات": "Desserts",
       "منيو": "Menu",
       "صُنع بحب": "Made with love", "وتُقدَّم بذوق": "Served with taste", "نكهات شرقية بروح يابانية": "Eastern flavors with a Japanese spirit",
       "أوريجنال رول": "Original Roll", "أومليت رامن": "Omelette Ramen", "ديناميت": "Dynamite", "كورن دوغ": "Corn Dog", "ببسي": "Pepsi", "ماي": "Water",

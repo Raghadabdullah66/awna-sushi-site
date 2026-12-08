@@ -32,7 +32,7 @@ Deno.serve(async (request) => {
     const body = await request.json();
     if (body.action === "list") {
       const { data, error } = await admin.from("orders")
-        .select("id,order_number,order_code,customer_name,customer_phone,customer_email,total,payment_status,status,created_at,order_items(product_name,quantity,note,unit_price),order_reviews(rating,comment)")
+        .select("id,order_number,order_code,customer_name,customer_phone,customer_email,total,status,created_at,order_items(product_name,quantity,note,unit_price),order_reviews(rating,comment)")
         .order("created_at", { ascending: false }).limit(100);
       if (error) throw error;
       return json({ orders: data ?? [] });
@@ -43,10 +43,9 @@ Deno.serve(async (request) => {
       const status = String(body.status ?? "");
       if (!validStatuses.has(status)) return json({ error: "حالة الطلب غير صالحة" }, 400);
       const { data: order, error: lookupError } = await admin.from("orders")
-        .select("id,payment_status,status").eq("id", orderId).maybeSingle();
+        .select("id,status").eq("id", orderId).maybeSingle();
       if (lookupError) throw lookupError;
       if (!order) return json({ error: "الطلب غير موجود" }, 404);
-      if (status !== "cancelled" && order.payment_status !== "paid") return json({ error: "لا يمكن تجهيز طلب غير مدفوع" }, 409);
       const { error } = await admin.from("orders").update({ status, updated_at: new Date().toISOString() }).eq("id", orderId);
       if (error) throw error;
       return json({ saved: true });
@@ -67,7 +66,7 @@ Deno.serve(async (request) => {
         sort_order: index,
         updated_at: new Date().toISOString(),
       }));
-      if (rows.some((row) => !row.id || !row.name || !row.image_url || !Number.isFinite(row.price) || row.price < 0 || !["sushi", "ramen", "salad", "sides", "drink"].includes(row.category))) {
+      if (rows.some((row) => !row.id || !row.name || !row.image_url || !Number.isFinite(row.price) || row.price < 0 || !["sushi", "ramen", "salad", "sides", "drink", "dessert"].includes(row.category))) {
         return json({ error: "تأكد من أسماء وأسعار وفئات وصور المنتجات" }, 400);
       }
       const { error } = await admin.from("menu_items").upsert(rows);

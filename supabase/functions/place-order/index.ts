@@ -16,20 +16,17 @@ Deno.serve(async (request) => {
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  const ziinaAccessToken = Deno.env.get("ZIINA_ACCESS_TOKEN");
-  const siteUrl = Deno.env.get("SITE_URL");
-  if (!supabaseUrl || !serviceKey || !ziinaAccessToken || !siteUrl) {
-    return json({ error: "Online checkout is not configured" }, 503);
+  if (!supabaseUrl || !serviceKey) {
+    return json({ error: "Ordering is not configured" }, 503);
   }
 
   try {
     const body = await request.json();
     const name = String(body.name ?? "").trim();
-    const email = String(body.email ?? "").trim().toLowerCase();
     const phone = String(body.phone ?? "").replace(/\D/g, "");
     const items = Array.isArray(body.items) ? body.items : [];
-    if (name.length < 2 || name.length > 80 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || phone.length < 8 || phone.length > 15 || items.length < 1 || items.length > 30) {
-      return json({ error: "راجع الاسم والبريد والهاتف وأصناف الطلب" }, 400);
+    if (name.length < 2 || name.length > 80 || phone.length < 8 || phone.length > 15 || items.length < 1 || items.length > 30) {
+      return json({ error: "راجع الاسم والهاتف وأصناف الطلب" }, 400);
     }
 
     const normalizedItems = items.map((item: Record<string, unknown>) => ({
@@ -67,10 +64,10 @@ Deno.serve(async (request) => {
       order_number: orderNumber,
       order_code: orderCode,
       customer_name: name,
-      customer_email: email,
       customer_phone: phone,
       total,
-    }).select("id,order_number,order_code,tracking_token").single();
+      status: "new",
+    }).select("id,order_code").single();
     if (orderError) throw orderError;
 
     const { error: itemsError } = await supabase.from("order_items").insert(orderItems.map((item) => ({ ...item, order_id: order.id })));
@@ -79,30 +76,9 @@ Deno.serve(async (request) => {
       throw itemsError;
     }
 
-    const ziinaResponse = await fetch("https://api-v2.ziina.com/api/payment_intent", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${ziinaAccessToken}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        amount: Math.round(total * 100),
-        currency_code: "AED",
-        message: `أونه سوشي · طلب رقم ${order.order_code}`,
-        success_url: `${siteUrl.replace(/\/$/, "")}/payment-return.html?order=${encodeURIComponent(order.order_code)}`,
-        cancel_url: `${siteUrl.replace(/\/$/, "")}/payment-return.html?order=${encodeURIComponent(order.order_code)}&cancelled=1`,
-        failure_url: `${siteUrl.replace(/\/$/, "")}/payment-return.html?order=${encodeURIComponent(order.order_code)}&failed=1`,
-        test: Deno.env.get("ZIINA_TEST_MODE") === "true",
-      }),
-    });
-    const paymentIntent = await ziinaResponse.json();
-    if (!ziinaResponse.ok || !paymentIntent.id || !paymentIntent.redirect_url) {
-      await supabase.from("orders").update({ payment_status: "failed", status: "cancelled" }).eq("id", order.id);
-      return json({ error: "تعذر إنشاء رابط الدفع، حاول مجددًا" }, 502);
-    }
-
-    const { error: saveIntentError } = await supabase.from("orders").update({ ziina_payment_intent_id: paymentIntent.id }).eq("id", order.id);
-    if (saveIntentError) throw saveIntentError;
-    return json({ checkoutUrl: paymentIntent.redirect_url, orderCode: order.order_code, trackingToken: order.tracking_token });
+    return json({ orderCode: order.order_code });
   } catch (error) {
-    console.error("create-checkout failed", error);
-    return json({ error: "تعذر إنشاء الطلب الآن" }, 500);
+    console.error("place-order failed", error);
+    return json({ error: "تعذر إرسال الطلب الآن" }, 500);
   }
 });

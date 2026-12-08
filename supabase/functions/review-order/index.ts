@@ -25,10 +25,10 @@ Deno.serve(async (request) => {
 
     const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
     const { data: order, error: orderError } = await supabase.from("orders")
-      .select("id,customer_phone,status,payment_status").eq("order_code", code).maybeSingle();
+      .select("id,customer_phone,status").eq("order_code", code).maybeSingle();
     if (orderError) throw orderError;
     if (!order || !order.customer_phone.endsWith(last4)) return json({ error: "لم نعثر على الطلب" }, 404);
-    if (order.status !== "completed" || order.payment_status !== "paid") return json({ error: "يمكن تقييم الطلب بعد استلامه فقط" }, 409);
+    if (order.status !== "completed") return json({ error: "يمكن تقييم الطلب بعد استلامه فقط" }, 409);
 
     const { error } = await supabase.from("order_reviews").insert({ order_id: order.id, rating: stars, comment: feedback });
     if (error?.code === "23505") return json({ error: "تم إرسال تقييم لهذا الطلب من قبل" }, 409);

@@ -1,6 +1,6 @@
 (() => {
   const storageKey = "awna-menu-products";
-  const categoryNames = { sushi: "سوشي", ramen: "رامن", salad: "سلطات", sides: "أطباق جانبية", drink: "مشروبات" };
+  const categoryNames = { sushi: "سوشي", ramen: "رامن", salad: "سلطات", sides: "أطباق جانبية", drink: "مشروبات", dessert: "حلويات" };
   const categories = Object.entries(categoryNames);
   const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 
@@ -33,7 +33,7 @@
       const priceText = card.querySelector(".dish-price")?.textContent || card.querySelector(".dish-meta")?.textContent || "0";
       const price = Number((priceText.match(/[\d.]+/) || ["0"])[0]);
       return {
-        id: imagePath.split("/").pop().replace(/\.[^.]+$/, ""),
+        id: card.dataset.productId || imagePath.split("/").pop().replace(/\.[^.]+$/, ""),
         name: card.querySelector(".dish-title").textContent.trim(),
         price,
         basePrice: price,
@@ -67,7 +67,7 @@
     const originalIds = new Set();
     originals.forEach((card) => {
       const originalImage = card.querySelector("img").getAttribute("src");
-      const id = originalImage.split("/").pop().replace(/\.[^.]+$/, "");
+      const id = card.dataset.productId || originalImage.split("/").pop().replace(/\.[^.]+$/, "");
       card.dataset.productId = id;
       originalIds.add(id);
       const product = products.find((item) => item.id === id);
