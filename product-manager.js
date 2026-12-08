@@ -159,7 +159,8 @@
       if (supabase) {
         supabase.auth.getSession().then(({ data }) => {
           if (!data.session) return;
-          return supabase.functions.invoke("admin-orders", { body: { action: "save-menu", products } }).then(({ error }) => {
+          const rows = products.map((product, index) => ({ id: product.id, name: product.name, category: product.category, price: product.price, base_price: product.basePrice ?? product.price, price_label: product.priceLabel || "", image_url: product.image, active: product.available !== false, deleted: product.deleted === true, sort_order: index, updated_at: new Date().toISOString() }));
+          return supabase.from("menu_items").upsert(rows).then(({ error }) => {
             if (error) alert("حُفظ التغيير محليًا، لكن تعذّر مزامنته مع المنيو المنشور.");
           });
         });
