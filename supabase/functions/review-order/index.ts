@@ -14,7 +14,23 @@ Deno.serve(async (request) => {
   if (request.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
   try {
-    const { orderCode, phoneLast4, rating, comment = "" } = await request.json();
+    const body = await request.json();
+    if (body?.action === "list") {
+      const pub = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+      const { data: rows, error: listError } = await pub.from("order_reviews")
+        .select("rating,comment,created_at,orders(customer_name)").order("created_at", { ascending: false }).limit(200);
+      if (listError) throw listError;
+      const all = rows ?? [];
+      const average = all.length ? all.reduce((sum, row) => sum + row.rating, 0) / all.length : 0;
+      const reviews = all.filter((row) => row.comment).slice(0, 12).map((row) => ({
+        rating: row.rating,
+        comment: row.comment,
+        name: String((row.orders as { customer_name?: string } | null)?.customer_name ?? "").trim().split(/\s+/)[0] || "عميل",
+        createdAt: row.created_at,
+      }));
+      return json({ count: all.length, average: Math.round(average * 10) / 10, reviews });
+    }
+    const { orderCode, phoneLast4, rating, comment = "" } = body;
     const code = String(orderCode ?? "").trim().toUpperCase();
     const last4 = String(phoneLast4 ?? "").replace(/\D/g, "");
     const stars = Number(rating);
