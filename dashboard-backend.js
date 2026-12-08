@@ -125,6 +125,14 @@
       return valid.filter((order) => { const at = new Date(order.created_at); return at >= from && at < to; }).reduce((sum, order) => sum + Number(order.total), 0);
     });
     if (typeof charts !== "undefined") {
+      const sorted = [...todayOrders].sort((a, b) => new Date(a.created_at) - new Date(b.created_at)).slice(-12);
+      let running = todayOrders.filter((order) => !sorted.includes(order)).reduce((sum, order) => sum + Number(order.total), 0);
+      const cumulative = sorted.map((order) => (running += Number(order.total)));
+      charts.today.v = cumulative.map((value) => Number(value.toFixed(2)));
+      charts.today.labels = sorted.map((order) => `#${order.order_number ?? order.order_code}`);
+      charts.today.y = sorted.length ? scale(cumulative) : [150];
+      charts.week.v = daily.map((value) => Number(value.toFixed(2)));
+      charts.month.v = weekly.map((value) => Number(value.toFixed(2)));
       charts.week.y = scale(daily);
       charts.week.labels = days.map((day) => dayNames[day.getDay()]);
       charts.month.y = scale(weekly);
