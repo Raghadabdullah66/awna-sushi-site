@@ -146,7 +146,7 @@
 
     const dialog = document.createElement("dialog");
     dialog.className = "product-dialog";
-    dialog.innerHTML = `<form class="product-form"><h2 id="product-dialog-title">إضافة صنف</h2><label>اسم الصنف<input name="name" required maxlength="60"></label><label>السعر (د.إ)<input name="price" type="number" min="0" step="0.5" required></label><label>الفئة<select name="category" required>${categories.map(([value, label]) => `<option value="${value}">${label}</option>`).join("")}</select></label><label>رابط أو مسار الصورة<input name="image" placeholder="m-original.png" required></label><label>أو اختر صورة من جهازك<input name="file" type="file" accept="image/*"></label><img class="product-image-preview" alt="معاينة صورة الصنف"><div class="form-actions"><button type="submit">حفظ الصنف</button><button class="cancel" type="button">إلغاء</button></div></form>`;
+    dialog.innerHTML = `<form class="product-form"><h2 id="product-dialog-title">إضافة صنف</h2><label>اسم الصنف<input name="name" required maxlength="60"></label><label>السعر (د.إ)<input name="price" type="number" min="0" step="0.5" required></label><label>الفئة<select name="category" required>${categories.map(([value, label]) => `<option value="${value}">${label}</option>`).join("")}</select></label><input name="image" type="hidden"><label>صورة الصنف<input name="file" type="file" accept="image/*"></label><img class="product-image-preview" alt="معاينة صورة الصنف"><div class="form-actions"><button type="submit">حفظ الصنف</button><button class="cancel" type="button">إلغاء</button></div></form>`;
     document.body.append(dialog);
     const form = dialog.querySelector("form");
     let editingId = null;
@@ -226,14 +226,14 @@
         available: existing ? existing.available !== false : true,
         deleted: false
       };
-      if (!product.image) { form.elements.image.focus(); return; }
+      if (!product.image) { form.elements.file.focus(); return; }
       if (editingId) products[products.findIndex((item) => item.id === editingId)] = product;
       else products.push(product);
       try {
         save();
         dialog.close();
       } catch (error) {
-        alert("تعذر حفظ التغييرات. جرّب صورة أصغر أو رابط صورة.");
+        alert("تعذر حفظ التغييرات. جرّب صورة أصغر.");
       }
     });
     list.onclick = null;
