@@ -200,24 +200,4 @@
     await loadOrders();
   });
 
-  const qrPanel = document.createElement("section");
-  qrPanel.className = "panel";
-  qrPanel.style.marginTop = "14px";
-  qrPanel.innerHTML = `<div class="panel-head"><div><h2>QR تتبع الطلب عند البوث</h2><div class="hint">العميل يمسحه بعد الطلب ليتابع رقمه ويصله التنبيه عند الجاهزية</div></div></div><div class="qr-layout"><div><div class="qr-tools"><button class="qr-download" id="qr-download" type="button">تنزيل QR</button></div><p class="qr-help" id="qr-help">يمسح العميل الرمز، ثم يدخل رقم الطلب المتسلسل وآخر ٤ أرقام من هاتفه.</p></div><div class="qr-stage" id="qr-stage" aria-label="رمز QR"></div></div>`;
-  orderPanel.after(qrPanel);
-  const stage = qrPanel.querySelector("#qr-stage");
-  function renderQr() {
-    stage.replaceChildren();
-    if (!window.QRCode) { stage.textContent = "تعذر تحميل مولّد QR"; return; }
-    const url = new URL("track.html", location.href);
-    new QRCode(stage, { text: url.href, width: 160, height: 160, colorDark: "#4a2640", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M });
-  }
-  qrPanel.querySelector("#qr-download").addEventListener("click", () => {
-    const image = stage.querySelector("img");
-    const canvas = stage.querySelector("canvas");
-    const url = image?.src || canvas?.toDataURL("image/png");
-    if (!url) return;
-    const link = document.createElement("a"); link.href = url; link.download = "awna-order-tracking-qr.png"; link.click();
-  });
-  renderQr();
 })();
