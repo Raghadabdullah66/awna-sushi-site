@@ -165,3 +165,15 @@ do $$ begin
     alter publication supabase_realtime add table public.orders;
   end if;
 end $$;
+
+create or replace function public.reset_order_number_when_empty()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if not exists (select 1 from public.orders) then
+    perform setval('public.awna_order_number_seq', 1, false);
+  end if;
+  return null;
+end $$;
+drop trigger if exists orders_reset_number on public.orders;
+create trigger orders_reset_number after delete on public.orders for each statement execute function public.reset_order_number_when_empty();
+select setval('public.awna_order_number_seq', coalesce((select max(order_number) from public.orders), 0) + 1, false);
