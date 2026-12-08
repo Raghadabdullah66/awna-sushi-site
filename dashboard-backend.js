@@ -86,6 +86,47 @@
     const ready = orders.filter((order) => order.status === "ready").length;
     document.getElementById("preparing").textContent = new Intl.NumberFormat("ar").format(preparing);
     document.getElementById("ready").textContent = new Intl.NumberFormat("ar").format(ready);
+    updateOverview();
+  }
+  function updateOverview() {
+    const valid = orders.filter((order) => order.status !== "cancelled");
+    const dayKey = (date) => `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+    const today = new Date();
+    const todayOrders = valid.filter((order) => dayKey(new Date(order.created_at)) === dayKey(today));
+    const sales = todayOrders.reduce((sum, order) => sum + Number(order.total), 0);
+    const fmt = (value) => Number(value.toFixed(2)).toLocaleString("en");
+    const waiting = orders.filter((order) => order.status === "new").length;
+    document.getElementById("m-sales").textContent = fmt(sales);
+    document.getElementById("m-sales-note").textContent = todayOrders.length ? `${todayOrders.length} طلب اليوم` : "لا توجد مبيعات بعد";
+    document.getElementById("m-new").textContent = waiting;
+    document.getElementById("m-new-note").textContent = `${waiting} بانتظار التأكيد`;
+    document.getElementById("m-avg").textContent = fmt(todayOrders.length ? sales / todayOrders.length : 0);
+
+    const counts = new Map();
+    const weekStart = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 6);
+    valid.filter((order) => new Date(order.created_at) >= weekStart).forEach((order) => {
+      (order.order_items || []).forEach((item) => counts.set(item.product_name, (counts.get(item.product_name) || 0) + item.quantity));
+    });
+    const top = [...counts].sort((a, b) => b[1] - a[1]).slice(0, 4);
+    document.getElementById("popular").innerHTML = top.length
+      ? top.map(([name, qty]) => `<div class="pop"><span>${escapeHtml(name)}</span><strong>${qty}</strong></div>`).join("")
+      : `<div class="pop"><span>لا توجد طلبات بعد</span><strong>0</strong></div>`;
+
+    const scale = (values) => { const max = Math.max(...values); return values.map((value) => max ? Math.round(150 - 112 * value / max) : 150); };
+    const dayNames = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+    const days = Array.from({ length: 7 }, (_, index) => new Date(today.getFullYear(), today.getMonth(), today.getDate() - 6 + index));
+    const daily = days.map((day) => valid.filter((order) => dayKey(new Date(order.created_at)) === dayKey(day)).reduce((sum, order) => sum + Number(order.total), 0));
+    const weekly = [3, 2, 1, 0].map((back) => {
+      const from = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 6 - back * 7);
+      const to = new Date(from.getFullYear(), from.getMonth(), from.getDate() + 7);
+      return valid.filter((order) => { const at = new Date(order.created_at); return at >= from && at < to; }).reduce((sum, order) => sum + Number(order.total), 0);
+    });
+    if (typeof charts !== "undefined") {
+      charts.week.y = scale(daily);
+      charts.week.labels = days.map((day) => dayNames[day.getDay()]);
+      charts.month.y = scale(weekly);
+      document.querySelector("[data-period][aria-pressed=true]")?.click();
+    }
   }
   function escapeHtml(value) {
     return String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
