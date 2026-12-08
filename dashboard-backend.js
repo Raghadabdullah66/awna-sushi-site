@@ -78,7 +78,7 @@
       const items = (order.order_items || []).map((item) => `${escapeHtml(item.product_name)} × ${item.quantity}${item.note ? ` <small class="sub">ملاحظة: ${escapeHtml(item.note)}</small>` : ""}`).join("، ");
       const status = order.status;
       const options = [["new","جديد"],["preparing","قيد التحضير"],["ready","جاهز"],["completed","مكتمل"],["cancelled","ملغي"]];
-      return `<tr><td class="id">طلب ${escapeHtml(order.order_code)}</td><td>${escapeHtml(order.customer_name)}<div class="sub">${escapeHtml(order.customer_phone)}</div></td><td>${items || "—"}</td><td>${new Intl.DateTimeFormat("ar-AE", { hour:"2-digit", minute:"2-digit" }).format(new Date(order.created_at))}</td><td>${Number(order.total).toFixed(2)} AED</td><td><select class="status" data-id="${escapeHtml(order.id)}" data-state="${status}" aria-label="حالة الطلب ${escapeHtml(order.order_code)}">${options.map(([value,label]) => `<option value="${value}"${value === status ? " selected" : ""}>${label}</option>`).join("")}</select>${status === "new" || status === "preparing" ? ` <button type="button" class="ready-btn" data-id="${escapeHtml(order.id)}">تم التجهيز</button>` : ""}</td></tr>`;
+      return `<tr><td class="id">طلب ${escapeHtml(order.order_code)}</td><td>${escapeHtml(order.customer_name)}<div class="sub">${escapeHtml(order.customer_phone)}</div></td><td>${items || "—"}</td><td>${new Intl.DateTimeFormat("ar-AE", { hour:"2-digit", minute:"2-digit" }).format(new Date(order.created_at))}</td><td>${Number(order.total).toFixed(2)} AED</td><td><select class="status" data-id="${escapeHtml(order.id)}" data-state="${status}" aria-label="حالة الطلب ${escapeHtml(order.order_code)}">${options.map(([value,label]) => `<option value="${value}"${value === status ? " selected" : ""}>${label}</option>`).join("")}</select>${status === "new" || status === "preparing" ? ` <button type="button" class="ready-btn" data-id="${escapeHtml(order.id)}">تم التجهيز</button>` : ""} <button type="button" class="delete-btn" data-id="${escapeHtml(order.id)}" aria-label="حذف الطلب ${escapeHtml(order.order_code)}" style="background:#fff0f0;color:#b42318;border:1px solid #f1b5b0;border-radius:8px;padding:4px 10px;cursor:pointer">حذف</button></td></tr>`;
     }).join("");
     empty.hidden = rows.length > 0;
     empty.textContent = rows.length ? "" : "لا توجد طلبات بعد، أو لا توجد نتائج مطابقة.";
@@ -178,6 +178,16 @@
     select.disabled = true;
     const { data, error } = await supabase.functions.invoke("admin-orders", { body: { action: "update-status", orderId: select.dataset.id, status: select.value } });
     if (error || data?.error) connectionMessage.textContent = data?.error || "تعذر حفظ الحالة";
+    await loadOrders();
+  });
+
+  if (supabase) body.addEventListener("click", async (event) => {
+    const del = event.target.closest("button.delete-btn");
+    if (!del) return;
+    if (!confirm("حذف هذا الطلب نهائيًا؟")) return;
+    del.disabled = true;
+    const { data, error } = await supabase.functions.invoke("admin-orders", { body: { action: "delete-order", orderId: del.dataset.id } });
+    if (error || data?.error) connectionMessage.textContent = data?.error || "تعذر حذف الطلب";
     await loadOrders();
   });
 

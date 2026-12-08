@@ -51,6 +51,14 @@ Deno.serve(async (request) => {
       return json({ saved: true });
     }
 
+    if (body.action === "delete-order") {
+      const orderId = String(body.orderId ?? "");
+      if (!orderId) return json({ error: "Order id required" }, 400);
+      const { error } = await admin.from("orders").delete().eq("id", orderId);
+      if (error) throw error;
+      return json({ deleted: true });
+    }
+
     if (body.action === "save-menu") {
       if (!Array.isArray(body.products) || body.products.length > 100) return json({ error: "قائمة المنتجات غير صالحة" }, 400);
       const rows = body.products.map((product: Record<string, unknown>, index: number) => ({
