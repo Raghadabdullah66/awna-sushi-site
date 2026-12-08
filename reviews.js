@@ -19,7 +19,7 @@
     section.replaceChildren();
     section.append(
       el("h2", "margin:0 0 8px;font-size:22px;color:#4a2640", "تقييم العملاء"),
-      el("div", "font-size:30px;font-weight:700;color:#4a2640;direction:ltr", `${data.average.toFixed(1)} / 5`),
+      el("div", "display:grid;place-items:center;width:110px;height:110px;margin:10px auto;border-radius:50%;background:#4a2640;color:#fff;font-size:34px;font-weight:700;direction:ltr;box-shadow:0 6px 20px #4a264040", data.average.toFixed(1)),
       el("div", "color:#d96b58;font-size:22px;letter-spacing:3px", stars(Math.round(data.average))),
       el("div", "margin:4px 0 18px;color:#847780;font-size:12px", `من ${data.count} تقييم`),
     );
