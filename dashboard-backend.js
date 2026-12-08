@@ -103,7 +103,6 @@
     setText("m-sales-note", todayOrders.length ? `${todayOrders.length} طلب اليوم` : "لا توجد مبيعات بعد");
     setText("m-new", waiting);
     setText("m-new-note", `${waiting} بانتظار التأكيد`);
-    setText("m-avg", fmt(todayOrders.length ? sales / todayOrders.length : 0));
 
     const counts = new Map();
     const weekStart = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 6);
