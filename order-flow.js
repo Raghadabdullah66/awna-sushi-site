@@ -137,7 +137,18 @@
       cart.clear();
       renderCart();
       form.reset();
-      statusLabel.textContent = `${t("received")} ${data.orderCode}. ${t("thanks")}`;
+      const done = document.documentElement.lang === "en";
+      statusLabel.textContent = "";
+      const check = document.createElement("div");
+      check.textContent = "✓";
+      check.style.cssText = "width:54px;height:54px;margin:4px auto 8px;border-radius:50%;background:#3c7a4a;color:#fff;font-size:32px;line-height:54px";
+      const title = document.createElement("div");
+      title.textContent = done ? "Order placed" : "تم الطلب";
+      title.style.cssText = "font-size:16px;font-weight:700;color:#3c7a4a";
+      const num = document.createElement("div");
+      num.textContent = `${done ? "Your order number" : "رقم طلبك"}: ${data.orderCode}`;
+      num.style.cssText = "margin-top:6px;font-size:14px;font-weight:600;color:#4a2640";
+      statusLabel.append(check, title, num);
       statusLabel.style.color = "#3c7a4a";
     } catch (error) {
       statusLabel.textContent = error.message || t("connectFailed");
