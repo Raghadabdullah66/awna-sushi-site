@@ -114,6 +114,14 @@
     });
   }
 
+  function el_link() {
+    const link = document.createElement("a");
+    link.href = "track.html";
+    link.textContent = document.documentElement.lang === "en" ? "Track your order" : "تتبع طلبك";
+    link.style.cssText = "display:block;margin:14px auto 0;padding:11px;border-radius:4px;background:#4a2640;color:#fff;font-size:12px;font-weight:600;text-decoration:none";
+    return link;
+  }
+
   function setDone(on) {
     dialog.querySelectorAll(".cart-lines,.checkout-form,.cart-total,.checkout-submit,.cart-hint").forEach((el) => { el.style.display = on ? "none" : ""; });
     if (!on) { statusLabel.textContent = ""; statusLabel.style.color = ""; }
@@ -158,6 +166,8 @@
       thanks.style.cssText = "margin-top:6px;font-size:12px;color:#6b5c65";
       setDone(true);
       statusLabel.append(check, title, num, thanks);
+      const track = el_link();
+      statusLabel.append(track);
       statusLabel.style.color = "#3c7a4a";
     } catch (error) {
       statusLabel.textContent = error.message || t("connectFailed");
