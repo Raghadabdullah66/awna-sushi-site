@@ -45,7 +45,7 @@
     statusLabel = dialog.querySelector(".checkout-message");
     checkoutButton = dialog.querySelector(".checkout-submit");
     const form = dialog.querySelector("form");
-    button.addEventListener("click", () => { renderCart(); dialog.showModal(); });
+    button.addEventListener("click", () => { setDone(false); renderCart(); dialog.showModal(); });
     dialog.querySelector(".cart-close").addEventListener("click", () => dialog.close());
     cartList.addEventListener("input", (event) => {
       const line = event.target.closest(".cart-line");
@@ -114,6 +114,11 @@
     });
   }
 
+  function setDone(on) {
+    dialog.querySelectorAll(".cart-lines,.checkout-form,.cart-total,.checkout-submit,.cart-hint").forEach((el) => { el.style.display = on ? "none" : ""; });
+    if (!on) { statusLabel.textContent = ""; statusLabel.style.color = ""; }
+  }
+
   async function submitOrder(event) {
     event.preventDefault();
     statusLabel.textContent = "";
@@ -148,6 +153,7 @@
       const num = document.createElement("div");
       num.textContent = `${done ? "Your order number" : "رقم طلبك"}: ${data.orderCode}`;
       num.style.cssText = "margin-top:6px;font-size:14px;font-weight:600;color:#4a2640";
+      setDone(true);
       statusLabel.append(check, title, num);
       statusLabel.style.color = "#3c7a4a";
     } catch (error) {
