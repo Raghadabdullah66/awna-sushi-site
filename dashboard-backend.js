@@ -84,13 +84,13 @@
     empty.textContent = rows.length ? "" : "لا توجد طلبات بعد، أو لا توجد نتائج مطابقة.";
     const preparing = orders.filter((order) => order.status === "preparing").length;
     const ready = orders.filter((order) => order.status === "ready").length;
-    document.getElementById("preparing").textContent = new Intl.NumberFormat("ar").format(preparing);
-    document.getElementById("ready").textContent = new Intl.NumberFormat("ar").format(ready);
+    setText("preparing", new Intl.NumberFormat("ar").format(preparing));
+    setText("ready", new Intl.NumberFormat("ar").format(ready));
     const done = orders.filter((order) => order.status === "completed").length;
-    const doneEl = document.getElementById("done");
-    if (doneEl) doneEl.textContent = new Intl.NumberFormat("ar").format(done);
+    setText("done", new Intl.NumberFormat("ar").format(done));
     updateOverview();
   }
+  function setText(id, value) { const el = document.getElementById(id); if (el) el.textContent = value; }
   function updateOverview() {
     const valid = orders.filter((order) => order.status !== "cancelled");
     const dayKey = (date) => `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
@@ -99,11 +99,11 @@
     const sales = todayOrders.reduce((sum, order) => sum + Number(order.total), 0);
     const fmt = (value) => Number(value.toFixed(2)).toLocaleString("en");
     const waiting = orders.filter((order) => order.status === "new").length;
-    document.getElementById("m-sales").textContent = fmt(sales);
-    document.getElementById("m-sales-note").textContent = todayOrders.length ? `${todayOrders.length} طلب اليوم` : "لا توجد مبيعات بعد";
-    document.getElementById("m-new").textContent = waiting;
-    document.getElementById("m-new-note").textContent = `${waiting} بانتظار التأكيد`;
-    document.getElementById("m-avg").textContent = fmt(todayOrders.length ? sales / todayOrders.length : 0);
+    setText("m-sales", fmt(sales));
+    setText("m-sales-note", todayOrders.length ? `${todayOrders.length} طلب اليوم` : "لا توجد مبيعات بعد");
+    setText("m-new", waiting);
+    setText("m-new-note", `${waiting} بانتظار التأكيد`);
+    setText("m-avg", fmt(todayOrders.length ? sales / todayOrders.length : 0));
 
     const counts = new Map();
     const weekStart = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 6);
@@ -111,7 +111,8 @@
       (order.order_items || []).forEach((item) => counts.set(item.product_name, (counts.get(item.product_name) || 0) + item.quantity));
     });
     const top = [...counts].sort((a, b) => b[1] - a[1]).slice(0, 4);
-    document.getElementById("popular").innerHTML = top.length
+    const popularEl = document.getElementById("popular");
+    if (popularEl) popularEl.innerHTML = top.length
       ? top.map(([name, qty]) => `<div class="pop"><span>${escapeHtml(name)}</span><strong>${qty}</strong></div>`).join("")
       : `<div class="pop"><span>لا توجد طلبات بعد</span><strong>0</strong></div>`;
 
@@ -182,6 +183,7 @@
   async function loadRatings() {
     const { data } = await supabase.functions.invoke("admin-orders", { body: { action: "stats" } });
     const metric = document.querySelector(".quick");
+    if (!metric) return;
     const ratingRow = [...metric.querySelectorAll(".pop")].find((item) => item.textContent.includes("تقييم العملاء"));
     if (ratingRow) ratingRow.querySelector("strong").textContent = data?.average ? `${data.average.toFixed(1)} / 5 · ${data.count}` : "0 / 5";
   }
