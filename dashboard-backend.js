@@ -36,7 +36,7 @@
         window.dispatchEvent(new CustomEvent("awna:admin-authenticated"));
         loadOrders();
         loadRatings();
-        if (!refreshTimer) refreshTimer = window.setInterval(loadOrders, 12000);
+        if (!refreshTimer) refreshTimer = window.setInterval(() => { loadOrders(); loadRatings(); }, 12000);
       } else if (event === "SIGNED_OUT") {
         window.clearInterval(refreshTimer);
         refreshTimer = null;
@@ -86,6 +86,9 @@
     const ready = orders.filter((order) => order.status === "ready").length;
     document.getElementById("preparing").textContent = new Intl.NumberFormat("ar").format(preparing);
     document.getElementById("ready").textContent = new Intl.NumberFormat("ar").format(ready);
+    const done = orders.filter((order) => order.status === "completed").length;
+    const doneEl = document.getElementById("done");
+    if (doneEl) doneEl.textContent = new Intl.NumberFormat("ar").format(done);
     updateOverview();
   }
   function updateOverview() {
@@ -168,7 +171,7 @@
     const { data } = await supabase.functions.invoke("admin-orders", { body: { action: "stats" } });
     const metric = document.querySelector(".quick");
     const ratingRow = [...metric.querySelectorAll(".pop")].find((item) => item.textContent.includes("تقييم العملاء"));
-    if (ratingRow && data?.average) ratingRow.querySelector("strong").textContent = `${data.average.toFixed(1)} / 5 · ${data.count}`;
+    if (ratingRow) ratingRow.querySelector("strong").textContent = data?.average ? `${data.average.toFixed(1)} / 5 · ${data.count}` : "0 / 5";
   }
 
   if (supabase) search.addEventListener("input", renderOrders);
