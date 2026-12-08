@@ -46,6 +46,14 @@
     }
     show();
 
+    let timer;
+    const restart = () => {
+      clearInterval(timer);
+      if (list.length > 1) timer = setInterval(() => { index = (index + 1) % list.length; show(); }, 5000);
+    };
+    nav.addEventListener("click", restart);
+    restart();
+
     section.style.padding = "30px 0 20px";
     section.replaceChildren(title, ...(list.length > 1 ? [nav] : []), card);
     section.hidden = false;
