@@ -506,9 +506,15 @@ body{background:#fffaf7!important;color:#48243c}
 .bean-brandbar{height:clamp(72px,7vw,96px)!important;background:#fffaf7!important}
 .bean-ticker{height:30px!important}
 .bean-brand{background:#fffaf7!important}
-#top .hero.wrap{display:grid!important;grid-template-columns:1fr 1.32fr;gap:0!important;max-width:1190px!important;width:92%!important;margin:20px auto 0!important;padding:0!important;background:#f7d9e2;border-radius:28px;overflow:hidden}
-#top .hero-art{grid-column:2;grid-row:1;position:relative!important;width:100%!important;height:100%!important;aspect-ratio:auto!important;min-height:300px;margin:0!important;inset:auto!important;transform:none!important}
-#top .hero-dish{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;transform:none!important}
+#top .hero.wrap{display:flex;flex-direction:column;gap:0;max-width:none;width:100%;min-height:0;margin:0;padding:0;background:#fffaf7}
+#top .hero-art{position:relative;width:100%;aspect-ratio:1456/720;min-height:0;margin:0;overflow:hidden;border-radius:0 0 clamp(20px,3vw,42px) clamp(20px,3vw,42px);background:#f3d4d2}
+#top .hero-dish{width:100%;height:100%;object-fit:cover}
+body.about-view #top .hero.wrap,body.about-view #menu.wrap{display:none}
+#top .shop-intro{display:flex;align-items:center;justify-content:center;gap:12px;padding:18px 0 0;width:min(92%,540px)}
+#top .shop-intro a{flex:1;min-height:46px;border:1px solid #582e48;border-radius:30px;margin:0;text-decoration:none;white-space:nowrap;padding:0 12px}
+#top .shop-intro a:hover{box-shadow:0 4px 14px #53254124}
+#top .video-control{position:absolute;bottom:14px;left:18px;width:40px;height:40px;border-radius:50%;border:1px solid #ffffff70;background:#35192cb5;color:white;cursor:pointer;display:grid;place-items:center;font:700 16px Arial}
+#top .video-control svg{fill:currentColor;width:17px;height:17px}
 #top .art-note,#top .hero>div:has(.perk),#menu .section-head p{display:none!important}
 .shop-intro{grid-column:1;grid-row:1;align-self:center;padding:clamp(24px,4vw,60px);text-align:start}
 .shop-intro small{font:700 11px "DM Sans",sans-serif;letter-spacing:3px;color:#81455b}
@@ -536,8 +542,6 @@ html[lang=en] .shop-ar,html:not([lang=en]) .shop-en{display:none}
 #top :focus-visible{outline:3px solid #ad4c33;outline-offset:2px}
 @media(max-width:930px){#menu .menu-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:700px){
-#top .hero.wrap{grid-template-columns:1fr;border-radius:20px;margin-top:10px!important}
-#top .hero-art{grid-column:1;grid-row:1;min-height:0;height:150px!important}
 .shop-intro{grid-row:2;padding:15px 18px 18px}
 .shop-intro small{display:none}
 .shop-intro h1{font-size:clamp(21px,6vw,29px);margin:0 0 8px}
@@ -620,12 +624,11 @@ html[lang=en] .shop-ar,html:not([lang=en]) .shop-en{display:none}
           <h3>محضّر بحب</h3>
         </div>
       </div>
-      <div class="shop-intro"><small dir="ltr">AWNA SUSHI</small>
-<h1><span class="shop-ar">سوشي على <br>ذوقك</span><span class="shop-en">Sushi, your way</span></h1>
+      <div class="shop-intro">
 <a href="#menu"><span class="shop-ar">تصفّح المنيو ↓</span><span class="shop-en">Explore menu ↓</span></a>
 <a href="track.html"><span class="shop-ar">تتبّع طلبك</span><span class="shop-en">Track order</span></a></div>
-<div class="hero-art" role="img" aria-label="طبق طعام طازج">
-        <video class="hero-dish" src="hero-video.mp4" autoplay muted loop playsinline poster="m-classic.png" preload="metadata" aria-hidden="true"></video>
+<div class="hero-art">
+        <video class="hero-dish" src="hero-video.mp4" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video><button class="video-control" type="button" aria-label="إيقاف الفيديو مؤقتًا"></button>
         <span class="art-note">طازج كل يوم ✨</span>
       </div>
     </section>
@@ -1031,5 +1034,19 @@ html[lang=en] .shop-ar,html:not([lang=en]) .shop-en{display:none}
     window.addEventListener("hashchange", route);
     route();
   </script>
-<script>if(matchMedia('(prefers-reduced-motion: reduce)').matches){const v=document.querySelector('.hero-dish');if(v){v.autoplay=false;v.pause()}}</script></body>
+<script>
+(()=>{
+ const v=document.querySelector('.hero-dish'),btn=document.querySelector('.video-control');
+ const update=()=>{
+ const en=document.documentElement.lang==='en';
+ btn.setAttribute('aria-label',v.paused?(en?'Play video':'تشغيل الفيديو'):(en?'Pause video':'إيقاف الفيديو مؤقتًا'));
+ btn.innerHTML='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="'+(v.paused?'M5 2L18 10L5 18Z':'M4 3H8V17H4ZM12 3H16V17H12Z')+'"/></svg>';
+ };
+ btn.onclick=()=>v.paused?v.play().catch(update):v.pause();
+ v.addEventListener('play',update);v.addEventListener('pause',update);
+ new MutationObserver(update).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){v.autoplay=false;v.pause()}
+ update();
+})();
+</script></body>
 </html>
