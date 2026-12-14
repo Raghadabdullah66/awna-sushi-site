@@ -87,7 +87,7 @@
   }
 
   function renderCart() {
-    cartList.innerHTML = [...cart.values()].map((item) => `<div class="cart-line" data-id="${escapeHtml(item.id)}"><img src="${escapeHtml(item.image)}" alt=""><div><div class="cart-line-name">${escapeHtml(item.name)}</div><div class="cart-line-price">${Number(item.price).toFixed(2)} ${t("perPiece")} · <button type="button" data-remove="${escapeHtml(item.id)}" style="border:0;background:none;color:#a44949;padding:0;font:inherit">${t("remove")}</button></div></div><input data-quantity type="number" inputmode="numeric" min="1" max="30" value="${item.quantity}" aria-label="${t("quantity")} ${escapeHtml(item.name)}"><textarea data-note maxlength="300" placeholder="${t("note")}">${escapeHtml(item.note)}</textarea></div>`).join("");
+    cartList.innerHTML = [...cart.entries()].map(([cartId, item]) => `<div class="cart-line" data-id="${escapeHtml(cartId)}"><img src="${escapeHtml(item.image)}" alt=""><div><div class="cart-line-name">${escapeHtml(item.name)}</div><div class="cart-line-price">${Number(item.price).toFixed(2)} ${t("perPiece")} · <button type="button" data-remove="${escapeHtml(cartId)}" style="border:0;background:none;color:#a44949;padding:0;font:inherit">${t("remove")}</button></div></div><input data-quantity type="number" inputmode="numeric" min="1" max="30" value="${item.quantity}" aria-label="${t("quantity")} ${escapeHtml(item.name)}"><textarea data-note maxlength="300" placeholder="${t("note")}">${escapeHtml(item.note)}</textarea></div>`).join("");
     const total = [...cart.values()].reduce((sum, item) => sum + Number(item.price) * item.quantity, 0);
     totalLabel.textContent = `${total.toFixed(2)} AED`;
     checkoutButton.disabled = cart.size === 0;
