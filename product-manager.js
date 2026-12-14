@@ -3,23 +3,71 @@
   const categoryNames = { sushi: "سوشي", ramen: "رامن", salad: "سلطات", sides: "أطباق جانبية", drink: "مشروبات", dessert: "حلويات" };
   const categories = Object.entries(categoryNames);
   const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+  const finalMenu = [
+    { id: "m-original", name: "أوريجنال", category: "sushi", price: 35, basePrice: 35, image: "m-original.png", available: true, deleted: false, sortOrder: 1 },
+    { id: "m-classic", name: "كلاسيك", category: "sushi", price: 35, basePrice: 35, image: "m-classic.png", available: true, deleted: false, sortOrder: 2 },
+    { id: "m-dragon", name: "دراقون", category: "sushi", price: 35, basePrice: 35, image: "m-dragon.png", available: true, deleted: false, sortOrder: 3 },
+    { id: "m-ramen", name: "رامن", category: "ramen", price: 35, basePrice: 35, priceLabel: "اختر النكهة", image: "m-ramen.png", available: true, deleted: false, variants: [{ id: "cheetos", name: "شيتوس", price: 35 }, { id: "amwaj", name: "أمواج", price: 35 }], sortOrder: 4 },
+    { id: "m-crab", name: "سلطة كراب", category: "salad", price: 25, basePrice: 25, image: "m-crab.png", available: true, deleted: false, sortOrder: 6 },
+    { id: "m-dynamite", name: "ديناميت", category: "sides", price: 32, basePrice: 32, priceLabel: "اختر النوع", image: "m-dynamite.png", available: true, deleted: false, variants: [{ id: "shrimp", name: "روبيان", price: 35 }, { id: "chicken", name: "دجاج", price: 32 }], sortOrder: 7 },
+    { id: "m-fries-cheese", name: "بطاطس حلزوني", category: "sides", price: 12, basePrice: 12, priceLabel: "اختر النوع", image: "m-fries.png", available: true, deleted: false, variants: [{ id: "cheese", name: "بالجبن", price: 15 }, { id: "plain", name: "بدون جبن", price: 12 }], sortOrder: 8 },
+    { id: "m-corndog", name: "كورن دوغ", category: "sides", price: 25, basePrice: 25, image: "m-corndog.png", available: true, deleted: false, sortOrder: 10 },
+    { id: "m-pepsi", name: "بيبسي", category: "drink", price: 4, basePrice: 4, image: "m-pepsi.png", available: true, deleted: false, sortOrder: 11 },
+    { id: "m-cola", name: "كولا", category: "drink", price: 4, basePrice: 4, image: "m-cola.png", available: true, deleted: false, sortOrder: 12 },
+    { id: "m-fanta", name: "فانتا", category: "drink", price: 4, basePrice: 4, image: "m-fanta.png", available: true, deleted: false, sortOrder: 13 },
+    { id: "m-dew", name: "ديو", category: "drink", price: 4, basePrice: 4, image: "m-dew.png", available: true, deleted: false, sortOrder: 14 },
+    { id: "m-water", name: "مياه", category: "drink", price: 2, basePrice: 2, image: "m-water.png", available: true, deleted: false, sortOrder: 15 },
+    { id: "m-kimbap", name: "كيمباب", category: "sushi", price: 13, basePrice: 13, image: "menu-kimbap-placeholder.svg", available: true, deleted: false, sortOrder: 17 },
+    { id: "m-swiss-roll", name: "سويس رول", category: "dessert", price: 10, basePrice: 10, image: "menu-new-item-placeholder.svg", available: true, deleted: false, sortOrder: 18 },
+    { id: "m-tiramisu", name: "تراميسو", category: "dessert", price: 23, basePrice: 23, image: "menu-new-item-placeholder.svg", available: true, deleted: false, sortOrder: 19 },
+    { id: "m-cheesecake", name: "تشيز كيك", category: "dessert", price: 23, basePrice: 23, image: "menu-new-item-placeholder.svg", available: true, deleted: false, sortOrder: 20 },
+    { id: "m-tbm-cake", name: "كيكة TBM", category: "dessert", price: 20, basePrice: 20, priceLabel: "٤ قطع", image: "menu-new-item-placeholder.svg", available: true, deleted: false, sortOrder: 21 },
+    { id: "m-boba", name: "بوبا تي", category: "drink", price: 25, basePrice: 25, priceLabel: "اختر النوع", image: "menu-new-item-placeholder.svg", available: true, deleted: false, variants: [{ id: "original", name: "أوريجنال", price: 25 }, { id: "mocha", name: "موكا", price: 25 }], sortOrder: 16 }
+  ];
+  const normalizeVariants = (variants) => Array.isArray(variants)
+    ? variants.filter((variant) => variant && typeof variant.id === "string" && typeof variant.name === "string" && Number.isFinite(Number(variant.price)) && Number(variant.price) >= 0)
+      .map((variant) => ({ id: variant.id, name: variant.name, price: Number(variant.price) }))
+    : [];
+  const formatPrice = (product) => {
+    const prices = normalizeVariants(product.variants).map((variant) => variant.price);
+    if (!prices.length) return `${product.price} AED`;
+    const min = Math.min(...prices), max = Math.max(...prices);
+    return min === max ? `${min} AED` : `${min}–${max} AED`;
+  };
+  const normalizePrice = (value) => {
+    const normalized = String(value).trim().replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit))).replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit))).replace(",", ".");
+    const price = Number(normalized);
+    return normalized && Number.isFinite(price) && price >= 0 ? price : null;
+  };
+  const parseVariantLines = (value, previous = []) => {
+    const lines = value.split("\n").map((line) => line.trim()).filter(Boolean);
+    const variants = [];
+    for (const [index, line] of lines.entries()) {
+      const separator = line.lastIndexOf(":");
+      if (separator < 1) return null;
+      const name = line.slice(0, separator).trim();
+      const price = normalizePrice(line.slice(separator + 1));
+      if (!name || price === null || variants.some((variant) => variant.name === name)) return null;
+      const old = previous.find((variant) => variant.name === name) || previous[index];
+      variants.push({ id: old?.id || `option-${index + 1}`, name, price });
+    }
+    return variants;
+  };
 
   async function getProducts() {
     const supabase = window.awnaSupabase;
     if (supabase) {
       const { data: remote, error } = await supabase.from("menu_items").select("*").order("sort_order");
       if (!error) {
-        return remote.map((item) => ({
-          id: item.id,
-          name: item.name,
-          category: item.category,
-          price: Number(item.price),
-          basePrice: Number(item.base_price ?? item.price),
-          priceLabel: item.price_label || "",
-          image: item.image_url,
-          available: item.active,
-          deleted: item.deleted
-        }));
+        const remoteById = new Map((remote || []).map((item) => [item.id, item]));
+        return finalMenu
+          .sort((a, b) => a.sortOrder - b.sortOrder)
+          .map((canonical) => {
+            const item = remoteById.get(canonical.id);
+            return item
+              ? { ...canonical, image: item.image_url || canonical.image, available: item.active !== false, deleted: item.deleted === true ? true : canonical.deleted }
+              : canonical;
+          });
       }
     }
     const stored = localStorage.getItem(storageKey);
@@ -38,6 +86,7 @@
         price,
         basePrice: price,
         priceLabel: card.querySelector(".dish-meta")?.textContent.trim() || "",
+        variants: normalizeVariants(JSON.parse(card.dataset.variants || "[]")),
         image: imagePath,
         category: card.dataset.category,
         available: legacyAvailability[card.querySelector(".dish-title").textContent.trim()] !== false,
@@ -48,14 +97,19 @@
 
     const savedProducts = JSON.parse(stored);
     const savedIds = new Set(savedProducts.map((product) => product.id));
+    const refreshedIds = new Set(["m-ramen", "m-dynamite", "m-fries-cheese", "m-boba", "m-kimbap"]);
+    const retiredIds = new Set(["m-fries", "m-fries-plain"]);
     const migrated = savedProducts.map((product) => {
       const base = seeded.find((item) => item.id === product.id);
-      return {
+      const merged = {
         ...base,
         ...product,
         basePrice: product.basePrice ?? base?.basePrice ?? product.price,
         priceLabel: product.priceLabel ?? base?.priceLabel ?? ""
       };
+      if (base && refreshedIds.has(product.id)) return { ...merged, ...base, available: product.available !== false };
+      if (retiredIds.has(product.id)) return { ...merged, available: false, deleted: true };
+      return merged;
     });
     return [...migrated, ...seeded.filter((product) => !savedIds.has(product.id))];
   }
@@ -93,7 +147,7 @@
         price.className = "dish-price";
         card.querySelector(".dish-title-line").append(price);
       }
-      price.textContent = `${product.price} AED`;
+      price.textContent = formatPrice(product);
     });
 
     products.filter((product) => !product.deleted && !originalIds.has(product.id)).forEach((product) => {
@@ -106,7 +160,7 @@
       card.querySelector("img").src = product.image;
       card.querySelector("img").alt = product.name;
       card.querySelector(".dish-title").textContent = product.name;
-      card.querySelector(".dish-price").textContent = `${product.price} AED`;
+      card.querySelector(".dish-price").textContent = formatPrice(product);
       grid.append(card);
     });
 
@@ -137,7 +191,7 @@
     panelHead.append(addButton);
 
     const style = document.createElement("style");
-    style.textContent = `.product-add,.product-action{border:1px solid #e9e1e4;border-radius:4px;background:white;color:#4a2640;padding:7px 9px;font-size:9px;cursor:pointer}.product-add{background:#4a2640;color:white;border-color:#4a2640;white-space:nowrap}.product-actions{display:flex;align-items:center;gap:5px}.product-action.delete{color:#a44949}.products{max-height:430px;overflow:auto}.product{grid-template-columns:36px minmax(70px,1fr) auto auto;gap:7px}.product-name{font-size:9px}.product-dialog{width:min(440px,calc(100% - 28px));border:1px solid #e9e1e4;border-radius:7px;padding:0;background:#fffdfb;color:#30272d;font-family:inherit}.product-dialog::backdrop{background:#30272d88}.product-form{padding:21px}.product-form h2{margin:0 0 17px;font-size:17px}.product-form label{display:grid;gap:6px;margin:12px 0;font-size:10px}.product-form input,.product-form select{min-width:0;width:100%;height:39px;border:1px solid #e9e1e4;border-radius:4px;padding:0 10px;background:white;font-size:11px}.product-image-preview{display:block;width:90px;height:90px;margin:8px 0;object-fit:contain;background:#f2cdde;border-radius:4px}.product-form input[type=file]{height:auto;padding:8px}.form-actions{display:flex;justify-content:flex-start;gap:8px;margin-top:18px}.form-actions button{min-height:38px;padding:0 15px;border:1px solid #4a2640;border-radius:4px;background:#4a2640;color:white;font-size:10px;cursor:pointer}.form-actions .cancel{background:transparent;color:#4a2640}`;
+    style.textContent = `.product-add,.product-action{border:1px solid #e9e1e4;border-radius:4px;background:white;color:#4a2640;padding:7px 9px;font-size:9px;cursor:pointer}.product-add{background:#4a2640;color:white;border-color:#4a2640;white-space:nowrap}.product-actions{display:flex;align-items:center;gap:5px}.product-action.delete{color:#a44949}.products{max-height:430px;overflow:auto}.product{grid-template-columns:36px minmax(70px,1fr) auto auto;gap:7px}.product-name{font-size:9px}.variant-prices{max-width:230px;margin-top:4px;color:#847780;font-size:8px;line-height:1.6}.product-dialog{width:min(440px,calc(100% - 28px));border:1px solid #e9e1e4;border-radius:7px;padding:0;background:#fffdfb;color:#30272d;font-family:inherit}.product-dialog::backdrop{background:#30272d88}.product-form{padding:21px}.product-form h2{margin:0 0 17px;font-size:17px}.product-form label{display:grid;gap:6px;margin:12px 0;font-size:10px}.product-form input,.product-form select,.product-form textarea{min-width:0;width:100%;min-height:39px;border:1px solid #e9e1e4;border-radius:4px;padding:8px 10px;background:white;font-size:11px}.product-form textarea{resize:vertical;line-height:1.6}.product-image-preview{display:block;width:90px;height:90px;margin:8px 0;object-fit:contain;background:#f2cdde;border-radius:4px}.product-form input[type=file]{height:auto;padding:8px}.form-actions{display:flex;justify-content:flex-start;gap:8px;margin-top:18px}.form-actions button{min-height:38px;padding:0 15px;border:1px solid #4a2640;border-radius:4px;background:#4a2640;color:white;font-size:10px;cursor:pointer}.form-actions .cancel{background:transparent;color:#4a2640}`;
     document.head.append(style);
 
     const priceStyle = document.createElement("style");
@@ -146,11 +200,18 @@
 
     const dialog = document.createElement("dialog");
     dialog.className = "product-dialog";
-    dialog.innerHTML = `<form class="product-form"><h2 id="product-dialog-title">إضافة صنف</h2><label>اسم الصنف<input name="name" required maxlength="60"></label><label>السعر (د.إ)<input name="price" type="number" min="0" step="0.5" required></label><label>الفئة<select name="category" required>${categories.map(([value, label]) => `<option value="${value}">${label}</option>`).join("")}</select></label><input name="image" type="hidden"><label>صورة الصنف<input name="file" type="file" accept="image/*"></label><img class="product-image-preview" alt="معاينة صورة الصنف"><div class="form-actions"><button type="submit">حفظ الصنف</button><button class="cancel" type="button">إلغاء</button></div></form>`;
+    dialog.innerHTML = `<form class="product-form"><h2 id="product-dialog-title">إضافة صنف</h2><label>اسم الصنف<input name="name" required maxlength="60"></label><label class="single-price">السعر (د.إ)<input name="price" type="number" min="0" step="0.5" required></label><label>الأنواع والأسعار (اختياري، كل نوع في سطر مثل «شيتوس: 35»)<textarea name="variants" rows="3"></textarea></label><label>الفئة<select name="category" required>${categories.map(([value, label]) => `<option value="${value}">${label}</option>`).join("")}</select></label><input name="image" type="hidden"><label>صورة الصنف<input name="file" type="file" accept="image/*"></label><img class="product-image-preview" alt="معاينة صورة الصنف"><div class="form-actions"><button type="submit">حفظ الصنف</button><button class="cancel" type="button">إلغاء</button></div></form>`;
     document.body.append(dialog);
     const form = dialog.querySelector("form");
     let editingId = null;
     let selectedImage = "";
+    const syncPriceField = () => {
+      const hasVariants = Boolean(form.elements.variants.value.trim());
+      form.querySelector(".single-price").hidden = hasVariants;
+      form.elements.price.required = !hasVariants;
+      form.elements.price.disabled = hasVariants;
+    };
+    form.elements.variants.addEventListener("input", syncPriceField);
     const save = () => {
       localStorage.setItem(storageKey, JSON.stringify(products));
       renderProducts();
@@ -159,7 +220,7 @@
       if (supabase) {
         supabase.auth.getSession().then(({ data }) => {
           if (!data.session) return;
-          const rows = products.map((product, index) => ({ id: product.id, name: product.name, category: product.category, price: product.price, base_price: product.basePrice ?? product.price, price_label: product.priceLabel || "", image_url: product.image, active: product.available !== false, deleted: product.deleted === true, sort_order: index, updated_at: new Date().toISOString() }));
+          const rows = products.map((product, index) => ({ id: product.id, name: product.name, category: product.category, price: product.price, base_price: product.basePrice ?? product.price, price_label: product.priceLabel || "", variants: normalizeVariants(product.variants), image_url: product.image, active: product.available !== false, deleted: product.deleted === true, sort_order: index, updated_at: new Date().toISOString() }));
           return supabase.from("menu_items").upsert(rows).then(({ error }) => {
             if (error) alert("حُفظ التغيير محليًا، لكن تعذّر مزامنته مع المنيو المنشور.");
           });
@@ -168,7 +229,13 @@
     };
     const renderProducts = () => {
       const activeProducts = products.filter((product) => !product.deleted);
-      list.innerHTML = activeProducts.map((product) => `<div class="product"><img src="${escapeHtml(product.image)}" alt=""><div><div class="product-name">${escapeHtml(product.name)}</div><div class="product-price"><input class="price-edit" type="text" inputmode="decimal" value="${escapeHtml(product.price)}" aria-label="سعر ${escapeHtml(product.name)}" data-price-id="${escapeHtml(product.id)}"><span>AED</span></div></div><button class="switch" type="button" role="switch" aria-checked="${product.available !== false}" aria-label="تبديل توفر ${escapeHtml(product.name)}" data-action="availability" data-id="${escapeHtml(product.id)}"></button><span class="product-actions"><button class="product-action" type="button" data-action="edit" data-id="${escapeHtml(product.id)}">تعديل</button><button class="product-action delete" type="button" data-action="delete" data-id="${escapeHtml(product.id)}">حذف</button></span></div>`).join("");
+      list.innerHTML = activeProducts.map((product) => {
+        const variants = normalizeVariants(product.variants);
+        const price = variants.length
+          ? `<div class="variant-prices">${variants.map((variant) => `${escapeHtml(variant.name)}: ${variant.price} AED`).join(" · ")}</div>`
+          : `<div class="product-price"><input class="price-edit" type="text" inputmode="decimal" value="${escapeHtml(product.price)}" aria-label="سعر ${escapeHtml(product.name)}" data-price-id="${escapeHtml(product.id)}"><span>AED</span></div>`;
+        return `<div class="product"><img src="${escapeHtml(product.image)}" alt=""><div><div class="product-name">${escapeHtml(product.name)}</div>${price}</div><button class="switch" type="button" role="switch" aria-checked="${product.available !== false}" aria-label="تبديل توفر ${escapeHtml(product.name)}" data-action="availability" data-id="${escapeHtml(product.id)}"></button><span class="product-actions"><button class="product-action" type="button" data-action="edit" data-id="${escapeHtml(product.id)}">تعديل</button><button class="product-action delete" type="button" data-action="delete" data-id="${escapeHtml(product.id)}">حذف</button></span></div>`;
+      }).join("");
       const available = activeProducts.filter((product) => product.available !== false).length;
       const counter = document.getElementById("available-count");
       if (counter) counter.innerHTML = `${new Intl.NumberFormat("ar").format(available)} <small>/ ${new Intl.NumberFormat("ar").format(activeProducts.length)}</small>`;
@@ -179,6 +246,8 @@
       document.getElementById("product-dialog-title").textContent = product ? "تعديل الصنف" : "إضافة صنف";
       form.elements.name.value = product?.name || "";
       form.elements.price.value = product?.price ?? "";
+      form.elements.variants.value = normalizeVariants(product?.variants).map((variant) => `${variant.name}: ${variant.price}`).join("\n");
+      syncPriceField();
       form.elements.category.value = product?.category || "sushi";
       form.elements.image.value = product?.image || "";
       form.elements.file.value = "";
@@ -216,12 +285,16 @@
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       const existing = editingId ? products.find((item) => item.id === editingId) : null;
+      const variants = parseVariantLines(form.elements.variants.value, normalizeVariants(existing?.variants));
+      if (!variants) { alert("تأكد من كتابة كل خيار بهذا الشكل: الاسم: السعر"); return; }
+      const price = variants.length ? Math.min(...variants.map((variant) => variant.price)) : Number(form.elements.price.value);
       const product = {
         id: editingId || `product-${crypto.randomUUID()}`,
         name: form.elements.name.value.trim(),
-        price: Number(form.elements.price.value),
-        basePrice: existing?.basePrice ?? existing?.price ?? Number(form.elements.price.value),
+        price,
+        basePrice: variants.length ? price : existing?.basePrice ?? price,
         priceLabel: existing?.priceLabel || "",
+        variants,
         category: form.elements.category.value,
         image: selectedImage || form.elements.image.value.trim(),
         available: existing ? existing.available !== false : true,
@@ -262,9 +335,8 @@
       const input = event.target.closest(".price-edit");
       if (!input) return;
       const product = products.find((item) => item.id === input.dataset.priceId);
-      const normalized = input.value.trim().replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit))).replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit))).replace(",", ".");
-      const price = Number(normalized);
-      if (!normalized || !Number.isFinite(price) || price < 0) {
+      const price = normalizePrice(input.value);
+      if (price === null) {
         input.value = product.price;
         input.setCustomValidity("أدخل سعرًا صحيحًا");
         input.reportValidity();
@@ -285,6 +357,7 @@
         price: Number(item.price),
         basePrice: Number(item.base_price ?? item.price),
         priceLabel: item.price_label || "",
+        variants: normalizeVariants(item.variants),
         image: item.image_url,
         available: item.active,
         deleted: item.deleted

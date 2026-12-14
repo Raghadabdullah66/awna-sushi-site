@@ -23,6 +23,7 @@ create table if not exists public.menu_items (
   price numeric(8,2) not null check (price >= 0),
   base_price numeric(8,2) not null default 0 check (base_price >= 0),
   price_label text not null default '',
+  variants jsonb not null default '[]'::jsonb check (jsonb_typeof(variants) = 'array'),
   image_url text not null,
   active boolean not null default true,
   deleted boolean not null default false,
@@ -30,6 +31,7 @@ create table if not exists public.menu_items (
   updated_at timestamptz not null default now()
 );
 alter table public.menu_items add column if not exists base_price numeric(8,2) not null default 0;
+alter table public.menu_items add column if not exists variants jsonb not null default '[]'::jsonb;
 update public.menu_items set base_price = price where base_price = 0;
 alter table public.menu_items drop constraint if exists menu_items_category_check;
 alter table public.menu_items add constraint menu_items_category_check check (category in ('sushi','ramen','salad','sides','drink','dessert'));
@@ -102,26 +104,27 @@ create policy "Staff reads reviews" on public.order_reviews for select to authen
 create policy "Staff reads staff roster" on public.staff_users for select to authenticated using (user_id = auth.uid());
 
 insert into public.menu_items (id,name,category,price,base_price,price_label,image_url,sort_order) values
-('m-original','أوريجنال رول','sushi',35,35,'6 قطع في الصحن','m-original.png',1),
-('m-classic','كلاسيك رول','sushi',35,35,'6 قطع في الصحن','m-classic.png',2),
-('m-dragon','دراقون رول','sushi',35,35,'6 قطع في الصحن','m-dragon.png',3),
-('m-ramen','رامن','ramen',35,35,'شيتوس أو أمواج','m-ramen.png',4),
+('m-original','أوريجنال','sushi',35,35,'','m-original.png',1),
+('m-classic','كلاسيك','sushi',35,35,'','m-classic.png',2),
+('m-dragon','دراقون','sushi',35,35,'','m-dragon.png',3),
+('m-ramen','رامن','ramen',35,35,'اختر الإضافة','m-ramen.png',4),
 ('m-omelette','أومليت رامن','ramen',43,43,'','m-omelette.png',5),
 ('m-crab','سلطة كراب','salad',25,25,'','m-crab.png',6),
-('m-dynamite','ديناميت دجاج','sides',32,32,'دجاج','m-dynamite.png',7),
-('m-fries-cheese','بطاطس حلزوني بالجبن','sides',15,15,'بالجبن','m-fries.png',8),
+('m-dynamite','ديناميت','sides',32,32,'اختر النوع','m-dynamite.png',7),
+('m-fries-cheese','بطاطس حلزوني','sides',12,12,'اختر النوع','m-fries.png',8),
 ('m-fries-plain','بطاطس حلزوني بدون جبن','sides',12,12,'بدون جبن','m-fries.png',9),
 ('m-corndog','كورن دوغ','sides',25,25,'','m-corndog.png',10),
 ('m-pepsi','بيبسي','drink',4,4,'','m-pepsi.png',11),
 ('m-cola','كولا','drink',4,4,'','m-cola.png',12),
 ('m-fanta','فانتا','drink',4,4,'','m-fanta.png',13),
 ('m-dew','ديو','drink',4,4,'','m-dew.png',14),
-('m-water','ماي','drink',2,2,'','m-water.png',15),
-('m-kimbap','كيمباب','sushi',15,15,'','menu-kimbap-placeholder.svg',16),
-('m-swiss-roll','سويس رول','dessert',10,10,'','menu-new-item-placeholder.svg',17),
-('m-tiramisu','تراميسو','dessert',23,23,'','menu-new-item-placeholder.svg',18),
-('m-cheesecake','تشيز كيك','dessert',23,23,'','menu-new-item-placeholder.svg',19),
-('m-tbm-cake','كيكة TBM','dessert',20,20,'٤ قطع','menu-new-item-placeholder.svg',20)
+('m-water','مياه','drink',2,2,'','m-water.png',15),
+('m-boba','بوبا تي','drink',25,25,'اختر النوع','menu-new-item-placeholder.svg',16),
+('m-kimbap','كيمباب','sushi',13,13,'','menu-kimbap-placeholder.svg',17),
+('m-swiss-roll','سويس رول','dessert',10,10,'','menu-new-item-placeholder.svg',18),
+('m-tiramisu','تراميسو','dessert',23,23,'','menu-new-item-placeholder.svg',19),
+('m-cheesecake','تشيز كيك','dessert',23,23,'','menu-new-item-placeholder.svg',20),
+('m-tbm-cake','كيكة TBM','dessert',20,20,'٤ قطع','menu-new-item-placeholder.svg',21)
 on conflict (id) do nothing;
 
 update public.menu_items as item set
@@ -135,30 +138,34 @@ update public.menu_items as item set
   deleted = false,
   updated_at = now()
 from (values
-  ('m-original','أوريجنال رول','sushi',35::numeric,'6 قطع في الصحن',1),
-  ('m-classic','كلاسيك رول','sushi',35::numeric,'6 قطع في الصحن',2),
-  ('m-dragon','دراقون رول','sushi',35::numeric,'6 قطع في الصحن',3),
-  ('m-ramen','رامن','ramen',35::numeric,'شيتوس أو أمواج',4),
+  ('m-original','أوريجنال','sushi',35::numeric,'',1),
+  ('m-classic','كلاسيك','sushi',35::numeric,'',2),
+  ('m-dragon','دراقون','sushi',35::numeric,'',3),
+  ('m-ramen','رامن','ramen',35::numeric,'اختر الإضافة',4),
   ('m-crab','سلطة كراب','salad',25::numeric,'',6),
-  ('m-dynamite','ديناميت دجاج','sides',32::numeric,'دجاج',7),
-  ('m-fries-cheese','بطاطس حلزوني بالجبن','sides',15::numeric,'بالجبن',8),
-  ('m-fries-plain','بطاطس حلزوني بدون جبن','sides',12::numeric,'بدون جبن',9),
+  ('m-dynamite','ديناميت','sides',32::numeric,'اختر النوع',7),
+  ('m-fries-cheese','بطاطس حلزوني','sides',12::numeric,'اختر النوع',8),
   ('m-corndog','كورن دوغ','sides',25::numeric,'',10),
   ('m-pepsi','بيبسي','drink',4::numeric,'',11),
   ('m-cola','كولا','drink',4::numeric,'',12),
   ('m-fanta','فانتا','drink',4::numeric,'',13),
   ('m-dew','ديو','drink',4::numeric,'',14),
-  ('m-water','ماي','drink',2::numeric,'',15),
-  ('m-kimbap','كيمباب','sushi',15::numeric,'',16),
-  ('m-swiss-roll','سويس رول','dessert',10::numeric,'',17),
-  ('m-tiramisu','تراميسو','dessert',23::numeric,'',18),
-  ('m-cheesecake','تشيز كيك','dessert',23::numeric,'',19),
-  ('m-tbm-cake','كيكة TBM','dessert',20::numeric,'٤ قطع',20)
+  ('m-water','مياه','drink',2::numeric,'',15),
+  ('m-boba','بوبا تي','drink',25::numeric,'اختر النوع',16),
+  ('m-kimbap','كيمباب','sushi',13::numeric,'',17),
+  ('m-swiss-roll','سويس رول','dessert',10::numeric,'',18),
+  ('m-tiramisu','تراميسو','dessert',23::numeric,'',19),
+  ('m-cheesecake','تشيز كيك','dessert',23::numeric,'',20),
+  ('m-tbm-cake','كيكة TBM','dessert',20::numeric,'٤ قطع',21)
 ) as seed(id,name,category,price,price_label,sort_order)
 where item.id = seed.id;
 
 update public.menu_items set image_url = 'menu-kimbap-placeholder.svg', updated_at = now() where id = 'm-kimbap';
-update public.menu_items set active = false, deleted = true, updated_at = now() where id in ('m-omelette','m-fries');
+update public.menu_items set variants = '[{"id":"cheetos","name":"شيتوس","price":35},{"id":"amwaj","name":"أمواج","price":35}]'::jsonb, updated_at = now() where id = 'm-ramen';
+update public.menu_items set variants = '[{"id":"shrimp","name":"روبيان","price":35},{"id":"chicken","name":"دجاج","price":32}]'::jsonb, updated_at = now() where id = 'm-dynamite';
+update public.menu_items set variants = '[{"id":"cheese","name":"بالجبن","price":15},{"id":"plain","name":"بدون جبن","price":12}]'::jsonb, updated_at = now() where id = 'm-fries-cheese';
+update public.menu_items set variants = '[{"id":"original","name":"أوريجنال","price":25},{"id":"mocha","name":"موكا","price":25}]'::jsonb, updated_at = now() where id = 'm-boba';
+update public.menu_items set active = false, deleted = true, updated_at = now() where id in ('m-omelette','m-fries','m-fries-plain');
 
 do $$ begin
   if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'orders') then
