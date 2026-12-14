@@ -498,9 +498,69 @@
   <script src="config.js"></script>
   <script src="firebase-init.js"></script>
   <script src="product-manager.js?v=7" defer></script>
-  <script src="order-flow.js?v=11" defer></script>
+  <script src="wallet.js?v=3" defer></script>
+  <script src="order-flow.js?v=13" defer></script>
   <script src="reviews.js?v=6" defer></script>
-</head>
+<style id="awna-shop">
+body{background:#fffaf7!important;color:#48243c}
+.bean-brandbar{height:clamp(72px,7vw,96px)!important;background:#fffaf7!important}
+.bean-ticker{height:30px!important}
+.bean-brand{background:#fffaf7!important}
+#top .hero.wrap{display:grid!important;grid-template-columns:1fr 1.32fr;gap:0!important;max-width:1190px!important;width:92%!important;margin:20px auto 0!important;padding:0!important;background:#f7d9e2;border-radius:28px;overflow:hidden}
+#top .hero-art{grid-column:2;grid-row:1;position:relative!important;width:100%!important;height:100%!important;aspect-ratio:auto!important;min-height:300px;margin:0!important;inset:auto!important;transform:none!important}
+#top .hero-dish{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;transform:none!important}
+#top .art-note,#top .hero>div:has(.perk),#menu .section-head p{display:none!important}
+.shop-intro{grid-column:1;grid-row:1;align-self:center;padding:clamp(24px,4vw,60px);text-align:start}
+.shop-intro small{font:700 11px "DM Sans",sans-serif;letter-spacing:3px;color:#81455b}
+.shop-intro h1{font-family:inherit;font-size:clamp(32px,3.6vw,53px);color:#452039;line-height:1.38;margin:12px 0 20px;font-weight:700}
+.shop-intro a{display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;min-height:46px;color:#49213b;text-decoration:underline;text-underline-offset:5px}
+.shop-intro a:first-of-type{background:#49213b;color:white;border-radius:99px;padding:0 23px;margin-inline-end:18px;text-decoration:none}
+html[lang=en] .shop-ar,html:not([lang=en]) .shop-en{display:none}
+#menu.wrap{max-width:1190px!important;width:92%!important;padding:32px 0 90px!important;margin:auto!important;scroll-margin-top:120px}
+#menu .section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px;gap:8px}
+#menu-title{font-size:30px;line-height:1.3}
+#menu .fresh-note{font-size:13px;color:#754b60;margin:0}
+#menu .categories{display:flex!important;gap:8px;flex-wrap:wrap!important;margin:0 0 22px;padding:0!important;overflow:visible}
+#menu .category{border-radius:30px;min-height:42px;padding:8px 18px;background:white;color:#4a2640;font:inherit;font-size:14px;border:1px solid #ead9de}
+#menu .category[aria-pressed=true]{background:#4a2640;color:white;border-color:#4a2640}
+#menu .menu-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+#menu .dish-card{background:white!important;border:1px solid #f0dfe2!important;border-radius:20px!important;overflow:hidden;box-shadow:0 5px 18px #50203806}
+#menu .dish-visual{background:#fbe8eb!important;height:auto!important;aspect-ratio:1.46;display:grid;place-items:center;padding:6px}
+#menu .dish-visual img{height:100%!important;width:100%!important;max-height:175px;object-fit:contain}
+#menu .dish-info{padding:14px;flex:1;display:flex;flex-direction:column;gap:10px}
+#menu .dish-title-line{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:5px}
+#menu .dish-title{font-size:16px;line-height:1.45}
+#menu .dish-price{font:700 14px "DM Sans",sans-serif;color:#92444e;direction:ltr}
+#menu .add-order{margin-top:auto;font-size:14px}
+#menu .menu-variant{min-height:40px;font-size:13px;max-width:100%}
+#top :focus-visible{outline:3px solid #ad4c33;outline-offset:2px}
+@media(max-width:930px){#menu .menu-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){
+#top .hero.wrap{grid-template-columns:1fr;border-radius:20px;margin-top:10px!important}
+#top .hero-art{grid-column:1;grid-row:1;min-height:0;height:150px!important}
+.shop-intro{grid-row:2;padding:15px 18px 18px}
+.shop-intro small{display:none}
+.shop-intro h1{font-size:clamp(21px,6vw,29px);margin:0 0 8px}
+.shop-intro h1 br{display:none}
+.shop-intro a{font-size:13px;min-height:42px}
+#menu.wrap{padding-top:22px!important}
+#menu-title{font-size:25px}
+#menu .fresh-note{font-size:11px}
+#menu .menu-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#menu .categories{gap:6px;margin-bottom:16px}
+#menu .category{font-size:12px;padding:7px 12px;min-height:38px}
+#menu .dish-info{padding:10px}
+#menu .dish-title{font-size:14px}
+#menu .dish-price{font-size:12px}
+#menu .dish-visual img{max-height:116px}
+}
+@media(prefers-reduced-motion:reduce){.ticker-track{animation:none!important}}
+
+#menu .dish-card .dish-visual{min-height:0!important;width:100%!important;max-width:100%!important;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);display:flex!important;align-items:center;justify-content:center}
+#menu .dish-card .dish-visual img{position:static!important;transform:none!important;min-width:0!important;max-width:100%!important;object-position:center!important;margin:0!important}
+#menu .section-head{flex-direction:row!important;text-align:start}
+#menu .dish-card[hidden]{display:none!important}
+</style></head>
 <body>
   <div class="bean-brand" aria-label="Awna Sushi">
     <div class="bean-ticker" aria-hidden="true">
@@ -560,8 +620,12 @@
           <h3>محضّر بحب</h3>
         </div>
       </div>
-      <div class="hero-art" role="img" aria-label="طبق طعام طازج">
-        <video class="hero-dish" src="hero-video.mp4" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
+      <div class="shop-intro"><small dir="ltr">AWNA SUSHI</small>
+<h1><span class="shop-ar">سوشي على <br>ذوقك</span><span class="shop-en">Sushi, your way</span></h1>
+<a href="#menu"><span class="shop-ar">تصفّح المنيو ↓</span><span class="shop-en">Explore menu ↓</span></a>
+<a href="track.html"><span class="shop-ar">تتبّع طلبك</span><span class="shop-en">Track order</span></a></div>
+<div class="hero-art" role="img" aria-label="طبق طعام طازج">
+        <video class="hero-dish" src="hero-video.mp4" autoplay muted loop playsinline poster="m-classic.png" preload="metadata" aria-hidden="true"></video>
         <span class="art-note">طازج كل يوم ✨</span>
       </div>
     </section>
@@ -967,5 +1031,5 @@
     window.addEventListener("hashchange", route);
     route();
   </script>
-</body>
+<script>if(matchMedia('(prefers-reduced-motion: reduce)').matches){const v=document.querySelector('.hero-dish');if(v){v.autoplay=false;v.pause()}}</script></body>
 </html>
