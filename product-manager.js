@@ -34,6 +34,26 @@
     const min = Math.min(...prices), max = Math.max(...prices);
     return min === max ? `${min} AED` : `${min}–${max} AED`;
   };
+  const ensureVariantSelect = (card, product) => {
+    const variants = normalizeVariants(product.variants);
+    card.querySelectorAll(".menu-variant").forEach((select) => select.remove());
+    if (!variants.length) return;
+    const select = document.createElement("select");
+    select.className = "menu-variant";
+    select.dataset.productName = product.name;
+    select.setAttribute("aria-label", `اختر النوع أو الإضافة ${product.name}`);
+    select.innerHTML = `<option value="" selected disabled>اختر النوع أو الإضافة</option>${variants.map((variant) =>
+      `<option value="${escapeHtml(variant.id)}" data-ar-name="${escapeHtml(variant.name)}" data-en-name="${escapeHtml(variant.name)}" data-price="${variant.price}">${escapeHtml(variant.name)} · ${variant.price} AED</option>`
+    ).join("")}`;
+    select.addEventListener("change", () => {
+      const selected = variants.find((variant) => variant.id === select.value);
+      if (selected) {
+        const price = card.querySelector(".dish-price");
+        if (price) price.textContent = `${selected.price} AED`;
+      }
+    });
+    card.querySelector(".dish-title-line")?.after(select);
+  };
   const normalizePrice = (value) => {
     const normalized = String(value).trim().replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit))).replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit))).replace(",", ".");
     const price = Number(normalized);
@@ -148,6 +168,7 @@
         card.querySelector(".dish-title-line").append(price);
       }
       price.textContent = formatPrice(product);
+      ensureVariantSelect(card, product);
     });
 
     products.filter((product) => !product.deleted && !originalIds.has(product.id)).forEach((product) => {
@@ -161,6 +182,7 @@
       card.querySelector("img").alt = product.name;
       card.querySelector(".dish-title").textContent = product.name;
       card.querySelector(".dish-price").textContent = formatPrice(product);
+      ensureVariantSelect(card, product);
       grid.append(card);
     });
 
