@@ -19,10 +19,10 @@
     { id: "m-water", name: "مياه", category: "drink", price: 2, basePrice: 2, image: "m-water.png", available: true, deleted: false, sortOrder: 15 },
     { id: "m-kimbap", name: "كيمباب", category: "sushi", price: 13, basePrice: 13, image: "menu-kimbap-placeholder.svg", available: true, deleted: false, sortOrder: 17 },
     { id: "m-swiss-roll", name: "سويس رول", category: "dessert", price: 10, basePrice: 10, image: "menu-new-item-placeholder.svg", available: true, deleted: false, sortOrder: 18 },
-    { id: "m-tiramisu", name: "تراميسو", category: "dessert", price: 23, basePrice: 23, image: "menu-new-item-placeholder.svg", available: true, deleted: false, sortOrder: 19 },
-    { id: "m-cheesecake", name: "تشيز كيك", category: "dessert", price: 23, basePrice: 23, image: "menu-new-item-placeholder.svg", available: true, deleted: false, sortOrder: 20 },
+    { id: "m-tiramisu", name: "تراميسو", category: "dessert", price: 23, basePrice: 23, image: "m-tiramisu.png", available: true, deleted: false, sortOrder: 19 },
+    { id: "m-cheesecake", name: "تشيز كيك", category: "dessert", price: 23, basePrice: 23, image: "m-cheesecake.png", available: true, deleted: false, sortOrder: 20 },
     { id: "m-tbm-cake", name: "كيكة TBM", category: "dessert", price: 20, basePrice: 20, priceLabel: "٤ قطع", image: "menu-new-item-placeholder.svg", available: true, deleted: false, sortOrder: 21 },
-    { id: "m-boba", name: "بوبا تي", category: "drink", price: 25, basePrice: 25, priceLabel: "اختر النوع", image: "menu-new-item-placeholder.svg", available: true, deleted: false, variants: [{ id: "original", name: "أوريجنال", price: 25 }, { id: "mocha", name: "موكا", price: 25 }], sortOrder: 16 }
+    { id: "m-boba", name: "بوبا تي", category: "drink", price: 25, basePrice: 25, priceLabel: "اختر النوع", image: "m-boba.png", available: true, deleted: false, variants: [{ id: "original", name: "أوريجنال", price: 25 }, { id: "mocha", name: "موكا", price: 25 }], sortOrder: 16 }
   ];
   const normalizeVariants = (variants) => Array.isArray(variants)
     ? variants.filter((variant) => variant && typeof variant.id === "string" && typeof variant.name === "string" && Number.isFinite(Number(variant.price)) && Number(variant.price) >= 0)
@@ -135,6 +135,12 @@
   }
 
   function applyMenu(products) {
+    for (const product of products) {
+      if (["m-boba","m-tiramisu","m-cheesecake"].includes(product.id) &&
+          (!product.image || product.image.includes("menu-new-item-placeholder.svg"))) {
+        product.image = product.id + ".png";
+      }
+    }
     const grid = document.querySelector(".menu-grid");
     if (!grid) return;
     const originals = [...grid.querySelectorAll(".dish-card")];
