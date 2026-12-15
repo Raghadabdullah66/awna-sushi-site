@@ -8,7 +8,7 @@
   let statusLabel;
 
   const strings = {
-    ar: { cart: "السلة", addToCart: "أضف للسلة +", chooseVariant: "اختر النوع أو الإضافة", title: "طلبك من أونه سوشي", close: "إغلاق", name: "الاسم", phone: "رقم الهاتف", total: "الإجمالي", perPiece: "AED لكل قطعة", remove: "حذف", quantity: "الكمية", note: "ملاحظة للصنف، مثل: جبن زيادة", notConfigured: "إرسال الطلب غير مهيأ بعد. يلزم إعداد مشروع Supabase ومفاتيحه.", received: "تم استلام طلبك رقم", thanks: "شكرًا لك!", sendFailed: "تعذر إرسال الطلب", connectFailed: "تعذر الاتصال بالخادم" },
+    ar: { cart: "السلة", addToCart: "أضف للسلة +", chooseVariant: "اختار النوع", title: "طلبك من أونه سوشي", close: "إغلاق", name: "الاسم", phone: "رقم الهاتف", total: "الإجمالي", perPiece: "AED لكل قطعة", remove: "حذف", quantity: "الكمية", note: "ملاحظة للصنف، مثل: جبن زيادة", notConfigured: "إرسال الطلب غير مهيأ بعد. يلزم إعداد مشروع Supabase ومفاتيحه.", received: "تم استلام طلبك رقم", thanks: "شكرًا لك!", sendFailed: "تعذر إرسال الطلب", connectFailed: "تعذر الاتصال بالخادم" },
     en: { cart: "Cart", addToCart: "Add to cart +", chooseVariant: "Choose an option", title: "Your order from Awna Sushi", close: "Close", name: "Name", phone: "Phone", total: "Total", perPiece: "AED each", remove: "Remove", quantity: "Quantity", note: "Note for this item, e.g. extra cheese", notConfigured: "Ordering is not set up yet. A Supabase project and keys are required.", received: "Your order has been received", thanks: "Thank you!", sendFailed: "Could not send the order", connectFailed: "Could not reach the server" },
   };
   const variantTranslations = { "شيتوس": "Cheetos", "أمواج": "Amwaj chips", "روبيان": "Shrimp", "دجاج": "Chicken", "بالجبن": "With cheese", "بدون جبن": "Without cheese", "أوريجنال": "Original", "موكا": "Mocha" };

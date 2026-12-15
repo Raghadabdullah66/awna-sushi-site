@@ -41,8 +41,8 @@
     const select = document.createElement("select");
     select.className = "menu-variant";
     select.dataset.productName = product.name;
-    select.setAttribute("aria-label", `اختر النوع أو الإضافة ${product.name}`);
-    select.innerHTML = `<option value="" selected disabled>اختر النوع أو الإضافة</option>${variants.map((variant) =>
+    select.setAttribute("aria-label", `اختار النوع ${product.name}`);
+    select.innerHTML = `<option value="" selected disabled>اختار النوع</option>${variants.map((variant) =>
       `<option value="${escapeHtml(variant.id)}" data-ar-name="${escapeHtml(variant.name)}" data-en-name="${escapeHtml(variant.name)}" data-price="${variant.price}">${escapeHtml(variant.name)} · ${variant.price} AED</option>`
     ).join("")}`;
     select.addEventListener("change", () => {

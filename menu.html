@@ -286,7 +286,7 @@
     .foot-col a { display: block; margin-bottom: 14px; color: #f2cdde; text-decoration: none; font-size: 15px; }
     .foot-col .foot-social a { display: grid; margin: 0; font-size: 0; color: #fff; }
     .foot-col a:hover { color: #fff; }
-    .foot-pay{text-align:center;margin:30px auto 0;color:var(--paper);font-size:14px}
+    .foot-pay{text-align:center;margin:14px auto 0;color:var(--paper);font-size:14px}
     .pay-marks{display:flex;justify-content:center;gap:8px;margin:12px auto;flex-wrap:wrap}
     .pay-marks b{display:grid;place-items:center;background:white;color:#171419;width:clamp(74px,22vw,86px);height:32px;border-radius:7px;font:600 12px "DM Sans",Arial,sans-serif}
     .pay-marks b:last-child{font:italic 900 16px Arial;color:#16348e}
@@ -500,9 +500,9 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script src="config.js"></script>
   <script src="firebase-init.js"></script>
-  <script src="product-manager.js?v=7" defer></script>
+  <script src="product-manager.js?v=8" defer></script>
   <script src="wallet.js?v=5" defer></script>
-  <script src="order-flow.js?v=13" defer></script>
+  <script src="order-flow.js?v=14" defer></script>
   <script src="reviews.js?v=6" defer></script>
 <style id="awna-shop">
 body{color:var(--ink)}
@@ -555,7 +555,9 @@ html[lang=en] .shop-ar,html:not([lang=en]) .shop-en{display:none}
 #menu .menu-grid .dish-card:not([hidden]){display:flex;flex-direction:column;min-width:0}
 #menu .dish-card .dish-visual{flex:none;overflow:hidden}
 #menu .dish-card{position:relative}
-#menu .dish-card .dish-meta{position:absolute;top:8px;inset-inline-start:8px;margin:0;padding:3px 8px;background:var(--white);color:var(--ink);border-radius:12px;font-size:12px}
+#menu .dish-card:is([data-product-id="m-original"],[data-product-id="m-classic"],[data-product-id="m-dragon"])::after{content:"6 قطع";z-index:1;pointer-events:none;font-weight:600}
+html[lang=en] #menu .dish-card:is([data-product-id="m-original"],[data-product-id="m-classic"],[data-product-id="m-dragon"])::after{content:"6 pieces"}
+#menu .dish-card::after,#menu .dish-card .dish-meta{position:absolute;top:8px;inset-inline-start:8px;margin:0;padding:3px 8px;background:var(--white);color:var(--ink);border-radius:12px;font-size:12px}
 #menu .dish-card .dish-info{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr auto auto;gap:8px;flex:1;width:100%;min-width:0;text-align:center}
 #menu .dish-card .dish-title-line{display:contents}
 #menu .dish-card .dish-title{grid-row:1;align-self:center;margin:0;overflow-wrap:anywhere}
@@ -798,12 +800,12 @@ if(["test","return"].includes(new URLSearchParams(location.search).get("wallet")
         </div>
       </div>
     </div>
-    <div class="wrap foot-pay">
-      <div class="pay-marks" dir="ltr"><b>Apple Pay</b><b>Google Pay</b><b>VISA</b></div>
-    </div>
     <div class="wrap foot-bottom">
       <span>صُنع من قبل <strong dir="ltr">web.line3</strong></span>
       <span>جميع الحقوق محفوظة ©️ 2026 <bdi>Awna Sushi</bdi></span>
+    </div>
+    <div class="wrap foot-pay">
+      <div class="pay-marks" dir="ltr"><b>Apple Pay</b><b>Google Pay</b><b>VISA</b></div>
     </div>
   </footer>
 
