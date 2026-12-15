@@ -633,7 +633,17 @@ html[lang=en] .shop-ar,html:not([lang=en]) .shop-en{display:none}
       </div>
     </section>
 
-    <section class="menu-section wrap" id="menu" aria-labelledby="menu-title">
+    <div id="pay-preview" style="text-align:center;margin:16px auto 0;font-size:14px;line-height:1.8;padding:0 15px;color:#542740">
+<a style="color:inherit;text-underline-offset:4px" href="menu.html?wallet=test&amp;v=6#menu"><span class="shop-ar">تجربة الدفع بدون خصم · Visa وApple Pay وGoogle Pay</span><span class="shop-en">Try test checkout · No charge</span></a>
+</div>
+<script>
+if(["test","return"].includes(new URLSearchParams(location.search).get("wallet"))){
+ const bar=document.getElementById("pay-preview");
+ bar.style.cssText="position:sticky;top:0;z-index:80;background:#502640;color:white;text-align:center;padding:10px;font-size:13px";
+ bar.innerHTML='<span class="shop-ar">تجربة فقط · لا تستخدمي بطاقة حقيقية ولن يصل الطلب للمطبخ</span><span class="shop-en">Test only · No real cards or kitchen orders</span> · <a style="color:white;text-decoration:underline" href="menu.html"><span class="shop-ar">خروج</span><span class="shop-en">Exit</span></a>';
+}
+</script>
+<section class="menu-section wrap" id="menu" aria-labelledby="menu-title">
       <div class="section-head">
         <div>
           <h2 id="menu-title">منيو</h2>
