@@ -56,17 +56,19 @@ panel.append(cardArea,pay);
         : t("الدفع بالبطاقة أو المحفظة", "Pay by card or wallet");
     }
     label();
-    let revision=0;
+    let revision=0, completed=null;
     dialog.addEventListener("cartchange",()=>{
       dialog.querySelector(".checkout-message").textContent="";
       revision++;
       clearFields();
-      info.textContent=warning;
+      const same=completed && completed.items===JSON.stringify(lines().map(i=>[i.id,i.variantId,i.quantity]));
+      button.hidden=!!same;
+      info.textContent=same?completed.message:warning;
       panel.hidden=!lines().length&&!localStorage.getItem(key);
       if(panel.hidden)dialog.querySelector(".checkout-message").textContent=t("السلة فارغة","Your cart is empty");
     });
     async function run() {
-      if (button.disabled) return;
+      if (button.disabled || button.hidden) return;
       const current=revision;
       let saved = localStorage.getItem(key);const items=lines();
       if (!saved && !items.length) {
@@ -112,6 +114,7 @@ panel.append(cardArea,pay);
         info.textContent = summary +
           (labels[data.state] || t("غير مؤكد", "Unconfirmed"));
         if (["paid", "canceled"].includes(data.state)) {
+          if(data.state==="paid"){completed={items:localStorage.getItem(key+"-cart"),message:info.textContent};button.hidden=true;}
           localStorage.removeItem(key);
           return;
         }

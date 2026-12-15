@@ -8,6 +8,6 @@ const publicKey='sb_publishable_6ujIDXQJTaYnGiHZKKoNQg_C_61OTQS';
 const response=await fetch('https://xostmahldolagyvxnpnc.supabase.co/functions/v1/wallet',{method:'POST',headers:{'content-type':'application/json',apikey:publicKey,Authorization:'Bearer '+publicKey},body:JSON.stringify(body)});
 document.querySelector('.checkout-message').textContent=response.ok?'':'تعذّر الاتصال بخدمة الاختبار ('+response.status+')';
 return response.ok?{data:await response.json()}:{error:{context:response}}}}};
-</script><script src="wallet.js?v=4"></script><script>
+</script><script src="wallet.js?v=5"></script><script>
 const main=document.querySelector('main');window.awnaWalletPayment(main,()=>[{id:'demo',quantity:1}]);if(returning&&localStorage.getItem('awna-wallet-test'))main.querySelector('section button').click();
 </script></body></html>
