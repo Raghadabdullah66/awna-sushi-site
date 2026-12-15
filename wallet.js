@@ -1,5 +1,15 @@
 (() => {
   const flag = new URLSearchParams(location.search).get("wallet");
+  const testing=flag==="test"||flag==="return";
+  if(testing && location.origin==="https://raghadabdullah66.github.io" && !window.awnaWalletSandbox){
+    const publicKey="sb_publishable_6ujIDXQJTaYnGiHZKKoNQg_C_61OTQS";
+    window.awnaWalletSandbox={functions:{invoke:async(_, {body})=>{
+      const items=body.items?.map(({id,variantId,quantity})=>({id,variantId,quantity}));
+      const r=await fetch("https://xostmahldolagyvxnpnc.supabase.co/functions/v1/wallet",{method:"POST",headers:{"content-type":"application/json",apikey:publicKey,Authorization:"Bearer "+publicKey},body:JSON.stringify({...body,items}),signal:AbortSignal.timeout(20000)});
+      return r.ok?{data:await r.json()}:{error:{context:r}};
+    }}};
+  }
+  if(flag==="return")history.replaceState(null,"",location.pathname+"?wallet=test");
   window.awnaWalletPayment = (dialog, lines) => {
     const en = document.documentElement.lang === "en";
     const t = (ar, eng) => en ? eng : ar;
@@ -22,13 +32,18 @@
       dialog.addEventListener("cartchange",()=>{button.disabled=!lines().length});
       return;
     }
-    const key = "awna-wallet-test";
+    const key = location.pathname.endsWith("/menu.html")?"awna-menu-test":"awna-wallet-test";
     const warning = t(
       "تجربة فقط، لن يُرسل الطلب للمطبخ",
       "Test only, no kitchen order",
     );
     info.textContent = warning;
     let express, card;
+    function clearFields(){
+      pay.hidden=true;
+      if(card){card.destroy();card=null}
+      if(express){express.destroy();express=null}
+    }
 const cardArea=document.createElement("div");
 cardArea.dir="ltr";
 const pay=document.createElement("button");
@@ -45,7 +60,7 @@ panel.append(cardArea,pay);
     dialog.addEventListener("cartchange",()=>{
       dialog.querySelector(".checkout-message").textContent="";
       revision++;
-      express?.destroy();express=null;card?.destroy();card=null;pay.hidden=true;
+      clearFields();
       info.textContent=warning;
       panel.hidden=!lines().length&&!localStorage.getItem(key);
       if(panel.hidden)dialog.querySelector(".checkout-message").textContent=t("السلة فارغة","Your cart is empty");
@@ -53,18 +68,19 @@ panel.append(cardArea,pay);
     async function run() {
       if (button.disabled) return;
       const current=revision;
-      const saved = localStorage.getItem(key), items = lines();
+      let saved = localStorage.getItem(key);const items=lines();
       if (!saved && !items.length) {
         info.textContent = t("أضف صنفًا أولاً", "Add an item first");
         return;
       }
       const fingerprint=JSON.stringify(items.map(i=>[i.id,i.variantId,i.quantity]));
       const changed=saved&&localStorage.getItem(key+"-cart")!==fingerprint;
+      if(changed&&items.length){saved=null;}
       const guest = saved || crypto.randomUUID();
       if(!saved)localStorage.setItem(key+"-cart",fingerprint);
       localStorage.setItem(key, guest);
       button.disabled = true;
-      pay.hidden=true;card?.destroy();card=null;express?.destroy();
+      clearFields();
       express = null;
       info.textContent = t("جارٍ التحقق…", "Checking…");
       try {
@@ -99,8 +115,12 @@ panel.append(cardArea,pay);
           localStorage.removeItem(key);
           return;
         }
-        if (changed || current!==revision) {
+        if (current!==revision || (!items.length && changed)) {
           info.textContent=summary+t("هذه محاولة سابقة. أعيدي السلة إلى أصنافها وكمياتها السابقة لمتابعتها.","Previous checkout. Restore the original items and quantities to resume.");
+          return;
+        }
+        if(dialog.querySelector(".cart-total strong") && items.length && Math.round(Number.parseFloat(dialog.querySelector(".cart-total strong").textContent)*100)!==data.amount){
+          info.textContent=t("السعر تغيّر. حدّثي المنيو قبل المتابعة.","Price changed. Refresh menu before continuing.");
           return;
         }
         if (!data.clientSecret || data.state!=="pending") return;
@@ -128,7 +148,7 @@ if (!data.key?.startsWith("pk_test_")) throw Error("Test mode required");
           },
         });
         express.on("ready", ({ availablePaymentMethods: m }) => {
-          if (!m?.applePay && !m?.googlePay) {
+          if (current===revision && !m?.applePay && !m?.googlePay) {
             info.textContent = summary +
               t(
                 "يمكنك استخدام بطاقة اختبار Visa",
@@ -149,7 +169,10 @@ pay.disabled=true;
               },
               redirect: "if_required",
             });
-            if (error) throw error;
+            if(error){
+              info.textContent=summary+(error.code==="card_declined"?t("رُفضت البطاقة التجريبية. جرّبي بطاقة اختبار أخرى.","Test card declined. Try a different test card."):t("لم يتم تأكيد الدفع. راجعي البيانات أو تحققي من الحالة.","Payment not confirmed. Check details or status."));
+              button.disabled=false;pay.disabled=false;return;
+            }
             button.disabled = false;
             await run();
           } catch {
