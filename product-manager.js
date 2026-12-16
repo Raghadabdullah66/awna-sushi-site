@@ -21,7 +21,7 @@
     { id: "m-swiss-roll", name: "سويس رول", category: "dessert", price: 10, basePrice: 10, image: "m-swiss-roll.png", available: true, deleted: false, sortOrder: 18 },
     { id: "m-tiramisu", name: "تراميسو", category: "dessert", price: 23, basePrice: 23, image: "m-tiramisu.png", available: true, deleted: false, sortOrder: 19 },
     { id: "m-cheesecake", name: "تشيز كيك", category: "dessert", price: 23, basePrice: 23, image: "m-cheesecake.png?v=blueberry1", available: true, deleted: false, sortOrder: 20 },
-    { id: "m-tbm-cake", name: "كيكة TBM", category: "dessert", price: 20, basePrice: 20, priceLabel: "٤ قطع", image: "m-tbm-cake.png?v=marble", available: true, deleted: false, sortOrder: 21 },
+    { id: "m-tbm-cake", name: "ماربل كيك", category: "dessert", price: 20, basePrice: 20, priceLabel: "٤ قطع", image: "m-tbm-cake.png?v=marble", available: true, deleted: false, sortOrder: 21 },
     { id: "m-boba", name: "بوبا تي", category: "drink", price: 25, basePrice: 25, priceLabel: "اختر النوع", image: "m-boba.png", available: true, deleted: false, variants: [{ id: "original", name: "أوريجنال", price: 25 }, { id: "mocha", name: "موكا", price: 25 }], sortOrder: 16 }
   ];
   const normalizeVariants = (variants) => Array.isArray(variants)
@@ -135,6 +135,7 @@
   }
 
   function applyMenu(products) {
+    for (const p of products) if (p.id === "m-tbm-cake" && /TBM/i.test(p.name)) p.name = "ماربل كيك";
     // Only replace the legacy pink-backed JPEG. Keep future uploads intact.
     products = products.map(p => p.id === "m-tiramisu" && p.image?.length === 100599 &&
       p.image.startsWith("data:image/jpeg;base64,") && p.image.endsWith("NxThQOlLQNPU/9k=")
