@@ -21,7 +21,7 @@
     { id: "m-swiss-roll", name: "سويس رول", category: "dessert", price: 10, basePrice: 10, image: "m-swiss-roll.png", available: true, deleted: false, sortOrder: 18 },
     { id: "m-tiramisu", name: "تراميسو", category: "dessert", price: 23, basePrice: 23, image: "m-tiramisu.png", available: true, deleted: false, sortOrder: 19 },
     { id: "m-cheesecake", name: "تشيز كيك", category: "dessert", price: 23, basePrice: 23, image: "m-cheesecake.png?v=blueberry1", available: true, deleted: false, sortOrder: 20 },
-    { id: "m-tbm-cake", name: "ماربل كيك", category: "dessert", price: 20, basePrice: 20, priceLabel: "٤ قطع", image: "m-tbm-cake.png?v=marble", available: true, deleted: false, sortOrder: 21 },
+    { id: "m-tbm-cake", name: "ماربل كيك", category: "dessert", price: 20, basePrice: 20, priceLabel: "٤ قطع", image: "m-tbm-cake.png?v=single", available: true, deleted: false, sortOrder: 21 },
     { id: "m-boba", name: "بوبا تي", category: "drink", price: 25, basePrice: 25, priceLabel: "اختر النوع", image: "m-boba.png", available: true, deleted: false, variants: [{ id: "original", name: "أوريجنال", price: 25 }, { id: "mocha", name: "موكا", price: 25 }], sortOrder: 16 }
   ];
   const normalizeVariants = (variants) => Array.isArray(variants)
@@ -141,7 +141,7 @@
       p.image.startsWith("data:image/jpeg;base64,") && p.image.endsWith("NxThQOlLQNPU/9k=")
       ? { ...p, image: "m-tiramisu.png" } : p);
     for (const product of products) {
-      if(product.id==="m-tbm-cake" && (!product.image || product.image==="m-tbm-cake.png" || product.image.includes("placeholder.svg"))) product.image="m-tbm-cake.png?v=marble";
+      if(product.id==="m-tbm-cake" && (!product.image || product.image==="m-tbm-cake.png" || product.image.includes("placeholder.svg"))) product.image="m-tbm-cake.png?v=single";
       if(product.id==="m-kimbap" && (!product.image || product.image==="m-kimbap.png" || product.image.includes("placeholder.svg"))) product.image="m-kimbap.png?v=one";
       if(product.id==="m-cheesecake" && (!product.image || product.image.split('?')[0]==="m-cheesecake.png" || product.image.includes("menu-new-item-placeholder.svg"))) product.image="m-cheesecake.png?v=blueberry1";
       if (["m-boba","m-tiramisu","m-cheesecake","m-kimbap","m-swiss-roll","m-tbm-cake"].includes(product.id) &&
