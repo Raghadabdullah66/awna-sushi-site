@@ -135,6 +135,10 @@
   }
 
   function applyMenu(products) {
+    // Only replace the legacy pink-backed JPEG. Keep future uploads intact.
+    products = products.map(p => p.id === "m-tiramisu" && p.image?.length === 100599 &&
+      p.image.startsWith("data:image/jpeg;base64,") && p.image.endsWith("NxThQOlLQNPU/9k=")
+      ? { ...p, image: "m-tiramisu.png" } : p);
     for (const product of products) {
       if (["m-boba","m-tiramisu","m-cheesecake"].includes(product.id) &&
           (!product.image || product.image.includes("menu-new-item-placeholder.svg"))) {
