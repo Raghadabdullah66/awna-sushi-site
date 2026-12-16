@@ -17,7 +17,7 @@
     { id: "m-fanta", name: "فانتا", category: "drink", price: 4, basePrice: 4, image: "m-fanta.png", available: true, deleted: false, sortOrder: 13 },
     { id: "m-dew", name: "ديو", category: "drink", price: 4, basePrice: 4, image: "m-dew.png", available: true, deleted: false, sortOrder: 14 },
     { id: "m-water", name: "مياه", category: "drink", price: 2, basePrice: 2, image: "m-water.png", available: true, deleted: false, sortOrder: 15 },
-    { id: "m-kimbap", name: "كيمباب", category: "sushi", price: 13, basePrice: 13, image: "m-kimbap.png", available: true, deleted: false, sortOrder: 17 },
+    { id: "m-kimbap", name: "كيمباب", category: "sushi", price: 13, basePrice: 13, image: "m-kimbap.png?v=one", available: true, deleted: false, sortOrder: 17 },
     { id: "m-swiss-roll", name: "سويس رول", category: "dessert", price: 10, basePrice: 10, image: "m-swiss-roll.png", available: true, deleted: false, sortOrder: 18 },
     { id: "m-tiramisu", name: "تراميسو", category: "dessert", price: 23, basePrice: 23, image: "m-tiramisu.png", available: true, deleted: false, sortOrder: 19 },
     { id: "m-cheesecake", name: "تشيز كيك", category: "dessert", price: 23, basePrice: 23, image: "m-cheesecake.png?v=blueberry1", available: true, deleted: false, sortOrder: 20 },
@@ -140,6 +140,7 @@
       p.image.startsWith("data:image/jpeg;base64,") && p.image.endsWith("NxThQOlLQNPU/9k=")
       ? { ...p, image: "m-tiramisu.png" } : p);
     for (const product of products) {
+      if(product.id==="m-kimbap" && (!product.image || product.image==="m-kimbap.png" || product.image.includes("placeholder.svg"))) product.image="m-kimbap.png?v=one";
       if(product.id==="m-cheesecake" && (!product.image || product.image.split('?')[0]==="m-cheesecake.png" || product.image.includes("menu-new-item-placeholder.svg"))) product.image="m-cheesecake.png?v=blueberry1";
       if (["m-boba","m-tiramisu","m-cheesecake","m-kimbap","m-swiss-roll","m-tbm-cake"].includes(product.id) &&
           (!product.image || product.image.includes("menu-new-item-placeholder.svg") || product.image.includes("menu-kimbap-placeholder.svg"))) {
