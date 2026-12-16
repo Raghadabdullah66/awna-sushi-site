@@ -17,11 +17,11 @@
     { id: "m-fanta", name: "فانتا", category: "drink", price: 4, basePrice: 4, image: "m-fanta.png", available: true, deleted: false, sortOrder: 13 },
     { id: "m-dew", name: "ديو", category: "drink", price: 4, basePrice: 4, image: "m-dew.png", available: true, deleted: false, sortOrder: 14 },
     { id: "m-water", name: "مياه", category: "drink", price: 2, basePrice: 2, image: "m-water.png", available: true, deleted: false, sortOrder: 15 },
-    { id: "m-kimbap", name: "كيمباب", category: "sushi", price: 13, basePrice: 13, image: "menu-kimbap-placeholder.svg", available: true, deleted: false, sortOrder: 17 },
-    { id: "m-swiss-roll", name: "سويس رول", category: "dessert", price: 10, basePrice: 10, image: "menu-new-item-placeholder.svg", available: true, deleted: false, sortOrder: 18 },
+    { id: "m-kimbap", name: "كيمباب", category: "sushi", price: 13, basePrice: 13, image: "m-kimbap.png", available: true, deleted: false, sortOrder: 17 },
+    { id: "m-swiss-roll", name: "سويس رول", category: "dessert", price: 10, basePrice: 10, image: "m-swiss-roll.png", available: true, deleted: false, sortOrder: 18 },
     { id: "m-tiramisu", name: "تراميسو", category: "dessert", price: 23, basePrice: 23, image: "m-tiramisu.png", available: true, deleted: false, sortOrder: 19 },
     { id: "m-cheesecake", name: "تشيز كيك", category: "dessert", price: 23, basePrice: 23, image: "m-cheesecake.png", available: true, deleted: false, sortOrder: 20 },
-    { id: "m-tbm-cake", name: "كيكة TBM", category: "dessert", price: 20, basePrice: 20, priceLabel: "٤ قطع", image: "menu-new-item-placeholder.svg", available: true, deleted: false, sortOrder: 21 },
+    { id: "m-tbm-cake", name: "كيكة TBM", category: "dessert", price: 20, basePrice: 20, priceLabel: "٤ قطع", image: "m-tbm-cake.png", available: true, deleted: false, sortOrder: 21 },
     { id: "m-boba", name: "بوبا تي", category: "drink", price: 25, basePrice: 25, priceLabel: "اختر النوع", image: "m-boba.png", available: true, deleted: false, variants: [{ id: "original", name: "أوريجنال", price: 25 }, { id: "mocha", name: "موكا", price: 25 }], sortOrder: 16 }
   ];
   const normalizeVariants = (variants) => Array.isArray(variants)
@@ -140,8 +140,8 @@
       p.image.startsWith("data:image/jpeg;base64,") && p.image.endsWith("NxThQOlLQNPU/9k=")
       ? { ...p, image: "m-tiramisu.png" } : p);
     for (const product of products) {
-      if (["m-boba","m-tiramisu","m-cheesecake"].includes(product.id) &&
-          (!product.image || product.image.includes("menu-new-item-placeholder.svg"))) {
+      if (["m-boba","m-tiramisu","m-cheesecake","m-kimbap","m-swiss-roll","m-tbm-cake"].includes(product.id) &&
+          (!product.image || product.image.includes("menu-new-item-placeholder.svg") || product.image.includes("menu-kimbap-placeholder.svg"))) {
         product.image = product.id + ".png";
       }
     }
