@@ -43,7 +43,7 @@
     select.dataset.productName = product.name;
     select.setAttribute("aria-label", `اختار النوع ${product.name}`);
     select.innerHTML = `<option value="" selected disabled>اختار النوع</option>${variants.map((variant) =>
-      `<option value="${escapeHtml(variant.id)}" data-ar-name="${escapeHtml(variant.name)}" data-en-name="${escapeHtml(variant.name)}" data-price="${variant.price}">${escapeHtml(variant.name)} · ${variant.price} AED</option>`
+      `<option value="${escapeHtml(variant.id)}" data-ar-name="${escapeHtml(variant.name)}" data-en-name="${escapeHtml(variant.name)}" data-price="${Number(variant.price)}">${escapeHtml(variant.name)} · ${Number(variant.price)} AED</option>`
     ).join("")}`;
     select.addEventListener("change", () => {
       const selected = variants.find((variant) => variant.id === select.value);
@@ -268,7 +268,7 @@
       list.innerHTML = activeProducts.map((product) => {
         const variants = normalizeVariants(product.variants);
         const price = variants.length
-          ? `<div class="variant-prices">${variants.map((variant) => `${escapeHtml(variant.name)}: ${variant.price} AED`).join(" · ")}</div>`
+          ? `<div class="variant-prices">${variants.map((variant) => `${escapeHtml(variant.name)}: ${Number(variant.price)} AED`).join(" · ")}</div>`
           : `<div class="product-price"><input class="price-edit" type="text" inputmode="decimal" value="${escapeHtml(product.price)}" aria-label="سعر ${escapeHtml(product.name)}" data-price-id="${escapeHtml(product.id)}"><span>AED</span></div>`;
         return `<div class="product"><img src="${escapeHtml(product.image)}" alt=""><div><div class="product-name">${escapeHtml(product.name)}</div>${price}</div><button class="switch" type="button" role="switch" aria-checked="${product.available !== false}" aria-label="تبديل توفر ${escapeHtml(product.name)}" data-action="availability" data-id="${escapeHtml(product.id)}"></button><span class="product-actions"><button class="product-action" type="button" data-action="edit" data-id="${escapeHtml(product.id)}">تعديل</button><button class="product-action delete" type="button" data-action="delete" data-id="${escapeHtml(product.id)}">حذف</button></span></div>`;
       }).join("");
@@ -282,7 +282,7 @@
       document.getElementById("product-dialog-title").textContent = product ? "تعديل الصنف" : "إضافة صنف";
       form.elements.name.value = product?.name || "";
       form.elements.price.value = product?.price ?? "";
-      form.elements.variants.value = normalizeVariants(product?.variants).map((variant) => `${variant.name}: ${variant.price}`).join("\n");
+      form.elements.variants.value = normalizeVariants(product?.variants).map((variant) => `${variant.name}: ${Number(variant.price)}`).join("\n");
       syncPriceField();
       form.elements.category.value = product?.category || "sushi";
       form.elements.image.value = product?.image || "";
